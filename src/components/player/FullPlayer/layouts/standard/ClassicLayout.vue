@@ -2,11 +2,16 @@
 import { useStatusStore } from "@/stores/status";
 import { useMediaStore } from "@/stores/media";
 import { useSettingsStore } from "@/stores/settings";
+import { useTogetherPresence } from "@/composables/useTogetherPresence";
 
 const status = useStatusStore();
 const media = useMediaStore();
 const settings = useSettingsStore();
-const { isPlaying, showLyric } = storeToRefs(status);
+const { isPlaying, isPlayerExpanded, showLyric } = storeToRefs(status);
+const { active: togetherActive } = useTogetherPresence();
+const showTogether = computed(
+  () => togetherActive.value && settings.player.togetherAvatarsInFullPlayer,
+);
 
 /** 加载中的歌曲使用队列当前项兜底 */
 const displayTrack = computed(() => media.track ?? status.currentTrack);
@@ -57,7 +62,8 @@ const toggleLyric = (): void => {
         transform: coverCentered ? 'translateX(calc(50vw - 50%))' : undefined,
       }"
     >
-      <div class="relative w-[clamp(200px,85%,50vh)] -translate-y-[11vh]">
+      <div class="relative together-cover-stage" :class="{ 'has-together': showTogether }">
+        <TogetherAudience class="full-audience" :visible="showTogether && isPlayerExpanded" />
         <Transition name="scale-switch" mode="out-in">
           <div :key="displayTrack?.id">
             <PlayerCover
@@ -102,3 +108,41 @@ const toggleLyric = (): void => {
   </div>
   <PlayerBottomBar />
 </template>
+
+<style scoped>
+.together-cover-stage {
+  width: clamp(200px, 85%, 50vh);
+  transform: translateY(-11vh);
+  transition:
+    width var(--together-duration) var(--together-easing),
+    transform var(--together-duration) var(--together-easing);
+}
+.together-cover-stage.has-together {
+  width: clamp(180px, 68%, 40vh);
+  transform: translateY(-2vh);
+}
+.full-audience {
+  position: absolute;
+  width: 100%;
+  bottom: calc(100% + 24px);
+  opacity: 0;
+  transform: translateY(24px) scale(0.86);
+  filter: blur(4px);
+  pointer-events: none;
+  transition:
+    opacity var(--together-duration) var(--together-easing),
+    transform var(--together-duration) var(--together-easing),
+    filter var(--together-duration) var(--together-easing);
+}
+.has-together .full-audience {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  filter: blur(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .together-cover-stage,
+  .full-audience {
+    transition: none;
+  }
+}
+</style>

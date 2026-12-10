@@ -24,6 +24,10 @@ import type {
   PlaybackQueueSnapshot,
 } from "@shared/types/music";
 import { getTrayPlayMode } from "@main/services/tray";
+import {
+  isTogetherPlaybackLocked,
+  routeTogetherControl,
+} from "@main/services/social/playbackOwnership";
 
 let currentIndex = -1;
 
@@ -79,6 +83,8 @@ const getQueue = async (options: PlaybackQueueOptions = {}): Promise<PlaybackQue
  * @param positionMs - 目标位置（毫秒）
  */
 const seek = async (positionMs: number): Promise<void> => {
+  const room = routeTogetherControl({ action: "seek", positionMs });
+  if (room) return room.then(() => {});
   const requestId = randomUUID();
   const success = await requestPlayback<boolean>(
     { type: "seekTo", data: { position: positionMs, requestId } },
@@ -114,11 +120,33 @@ export const playerControl = {
     };
   },
   /** 保持外部播放请求与界面播放请求使用相同的恢复流程 */
-  play: (): void => sendToMain("player:event", { type: "play" }),
+  play: (): void => {
+    const room = routeTogetherControl({ action: "resume" });
+    if (room) {
+      void room.catch(() => {});
+      return;
+    }
+    if (isTogetherPlaybackLocked()) return;
+    sendToMain("player:event", { type: "play" });
+  },
   /** 在恢复期间记录外部暂停意图 */
-  pause: (): void => sendToMain("player:event", { type: "pause" }),
+  pause: (): void => {
+    const room = routeTogetherControl({ action: "pause" });
+    if (room) {
+      void room.catch(() => {});
+      return;
+    }
+    sendToMain("player:event", { type: "pause" });
+  },
   /** 作废恢复中或正在加载的播放操作 */
-  stop: (): void => sendToMain("player:event", { type: "stop" }),
+  stop: (): void => {
+    const room = routeTogetherControl({ action: "pause" });
+    if (room) {
+      void room.catch(() => {});
+      return;
+    }
+    sendToMain("player:event", { type: "stop" });
+  },
   next: (): void => sendToMain("player:event", { type: "next" }),
   prev: (): void => sendToMain("player:event", { type: "prev" }),
   toggleLike: (): void => sendToMain("player:event", { type: "toggleLike" }),

@@ -41,6 +41,9 @@ import { getUpdateState, syncUpdateChannel } from "@main/services/updater";
 import { UPDATE_CHANNELS } from "@shared/types/settings";
 import type { EqualizerSettings } from "@shared/types/settings";
 import { refreshPowerBlocker } from "@main/utils/powerBlocker";
+import { socialService } from "@main/services/social";
+import { clearSocialNotifications } from "@main/services/social/notifications";
+import { crossDeviceService } from "@main/services/social/crossDevice";
 
 /**
  * 应用配置写入后的副作用
@@ -61,6 +64,13 @@ const applyConfigChange = (
       break;
     case "player.keepScreenAwake":
       refreshPowerBlocker();
+      break;
+    case "player.crossDeviceResume":
+      if (!value) crossDeviceService.cancel();
+      break;
+    case "system.socialNotifications":
+      socialService.setBackground(value === true);
+      if (!value) clearSocialNotifications();
       break;
     case "update.channel":
       syncUpdateChannel();

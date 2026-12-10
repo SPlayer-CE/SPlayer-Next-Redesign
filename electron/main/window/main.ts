@@ -27,7 +27,10 @@ let startupShown = false;
 /**
  * 创建主窗口
  */
-export const createMainWindow = (): BrowserWindow => {
+export const createMainWindow = (): BrowserWindow | null => {
+  if (isAppQuitting()) return null;
+  const existing = getMainWindow();
+  if (existing) return existing;
   const remember = store.get("system.rememberWindowState") ?? true;
   /** 旧版窗口状态 */
   const legacyState = remember ? store.get("windowStates.main") : undefined;

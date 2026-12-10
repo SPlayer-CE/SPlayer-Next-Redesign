@@ -2,6 +2,8 @@
 
 import { ipcMain } from "electron";
 import { clearNeteaseCookies, mergeNeteaseCookies } from "@main/apis/netease";
+import { socialService } from "@main/services/social";
+import { togetherService } from "@main/services/social/together";
 import { cookieToJson } from "@main/apis/netease/core/cookie";
 import { clearQQMusicCookies, mergeQQMusicCookies } from "@main/apis/qqmusic";
 import { clearKugouSession, saveKugouLogin } from "@main/apis/kugou";
@@ -22,6 +24,10 @@ export const registerApisIpc = (): void => {
   );
 
   ipcMain.handle("apis:clearSession", (_evt, platform: ApiPlatform) => {
+    if (platform === "netease") {
+      socialService.logout();
+      togetherService.logout();
+    }
     if (platform === "netease") clearNeteaseCookies();
     if (platform === "qqmusic") clearQQMusicCookies();
     if (platform === "kugou") clearKugouSession();

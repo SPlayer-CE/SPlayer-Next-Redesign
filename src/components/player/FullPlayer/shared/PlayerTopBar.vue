@@ -2,6 +2,8 @@
 import type { PlayerLayout } from "@/types/settings";
 import { useSettingsStore } from "@/stores/settings";
 import { useWindowControls } from "@/composables/useWindowControls";
+import { useTogetherPresence } from "@/composables/useTogetherPresence";
+import { useTogetherDialog } from "@/composables/useTogetherDialog";
 import { useFullPlayer } from "../context";
 
 /** 可快速切换的播放器布局 */
@@ -16,6 +18,8 @@ const { t } = useI18n();
 const settings = useSettingsStore();
 const { immersive, onBarEnter, onBarLeave } = useFullPlayer();
 const { isFullscreen, toggleFullscreen } = useWindowControls();
+const { active: togetherActive, participants } = useTogetherPresence();
+const togetherDialog = useTogetherDialog();
 
 /** 布局弹层是否打开；打开期间顶栏保持可见 */
 const layoutPopoverOpen = ref(false);
@@ -43,6 +47,30 @@ const selectLayout = (layout: PlayerLayout): void => {
       <slot name="left" />
     </div>
     <div class="app-no-drag flex items-center gap-3">
+      <SButton
+        v-if="togetherActive"
+        type="cover"
+        variant="ghost"
+        round
+        size="small"
+        class="glass-cover px-2.5 gap-1.5"
+        :title="t('social.tabs.room')"
+        @click="togetherDialog.show()"
+      >
+        <template #icon><IconLucideHeadphones /></template>
+        <span class="text-xs tabular-nums">{{ participants.length }}</span>
+      </SButton>
+      <SButton
+        v-else
+        type="cover"
+        variant="ghost"
+        circle
+        :size="40"
+        :title="t('social.tabs.room')"
+        @click="togetherDialog.show()"
+      >
+        <template #icon><IconLucideHeadphones /></template>
+      </SButton>
       <SPopover
         v-model:open="layoutPopoverOpen"
         trigger="click"

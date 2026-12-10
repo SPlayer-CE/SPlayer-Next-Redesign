@@ -62,3 +62,6 @@ export const automixDirs: Record<AutoMixComponentId, string> = {
 
 /** 有界分离窗口缓存，首次分析时回收上一会话 */
 export const automixCacheDir = path.join(defaultCacheDir, "automix");
+
+/** 按账号隔离的加密社交缓存 */
+export const socialCacheDir = path.join(dataRoot, "social-cache");

@@ -7,6 +7,7 @@ export interface SVirtualListExposed {
   actualStartIndex: number;
   scrollTo: (top: number, behavior?: ScrollBehavior) => void;
   scrollToIndex: (index: number, behavior?: ScrollBehavior) => void;
+  scrollToBottom: () => void;
   getScrollTop: () => number;
   getItemTop: (index: number) => number;
   getDropInfoByOffset: (offsetY: number) => { index: number; position: "top" | "bottom" };
@@ -37,6 +38,10 @@ export interface SVirtualListProps<T> {
   hideScrollbar?: boolean;
   /** 封面主题色 */
   cover?: boolean;
+  /** 聊天列表追加和测量时保持贴底；向上滚动后由调用方关闭。 */
+  followBottom?: boolean;
+  /** 变高列表更新时保留当前可见项的像素位置。 */
+  preserveAnchor?: boolean;
 }
 
 const props = withDefaults(defineProps<SVirtualListProps<T>>(), {
@@ -51,6 +56,8 @@ const props = withDefaults(defineProps<SVirtualListProps<T>>(), {
 const emit = defineEmits<{
   scroll: [event: Event];
   reachBottom: [];
+  /** 用户主动滚动的方向，负值表示向上；先于浏览器改变位置通知调用方。 */
+  scrollIntent: [direction: number];
 }>();
 
 const wrapperRef = ref<HTMLElement | null>(null);
@@ -72,16 +79,49 @@ const viewportHeight = computed(() => scrollViewportHeight.value || 0);
 // 每项实际高度、累积顶部位置（仅动态高度模式）
 const itemHeights = shallowRef<number[]>([]);
 const itemTops = shallowRef<number[]>([]);
+let itemKeys: (string | number)[] = [];
+let disposed = false;
+let measureTimer: ReturnType<typeof setTimeout> | undefined;
+let bottomRevision = 0;
+
+const anchor = (): { key: string | number; offset: number } | undefined => {
+  if (!props.preserveAnchor || props.followBottom) return undefined;
+  const top = scrollRef.value?.scrollTop ?? scrollTop.value;
+  const index = itemTops.value.findIndex(
+    (value, i) => value + itemHeights.value[i] > top - props.paddingTop,
+  );
+  if (index >= 0 && itemKeys[index] !== undefined)
+    return { key: itemKeys[index], offset: top - getItemTop(index) };
+  return undefined;
+};
+const restoreAnchor = (saved: ReturnType<typeof anchor>): void => {
+  if (disposed) return;
+  if (props.followBottom) {
+    scrollToBottom();
+  } else if (saved) {
+    const index = itemKeys.indexOf(saved.key);
+    if (index >= 0) {
+      const top = getItemTop(index) + saved.offset;
+      const current = ++bottomRevision;
+      scrollTop.value = Math.max(0, top);
+      calculateVisibleRange(scrollTop.value);
+      nextTick(() => {
+        if (!disposed && current === bottomRevision) scrollToPosition(top);
+      });
+    }
+  }
+};
 
 /** 初始化高度数组，优先使用外部精确高度，否则复用已测量的值 */
 const initializeHeights = (): void => {
   if (props.itemFixed) return;
-  const length = props.items.length;
   if (props.exactItemHeights) {
     itemHeights.value = props.exactItemHeights;
-  } else if (itemHeights.value.length !== length) {
-    const old = itemHeights.value;
-    itemHeights.value = Array.from({ length }, (_, idx) => old[idx] || props.itemHeight);
+  } else {
+    // 按消息键复用高度；前插历史时不能把旧索引的高度套到新消息上。缓存仅保留当前列表。
+    const measured = new Map(itemKeys.map((key, i) => [key, itemHeights.value[i]]));
+    itemKeys = props.items.map(props.getItemKey);
+    itemHeights.value = itemKeys.map((key) => measured.get(key) || props.itemHeight);
   }
   updateTops();
 };
@@ -172,14 +212,22 @@ const calculateVisibleRange = (currentScrollTop: number): void => {
 };
 
 const visibleItems = computed(() => {
+  if (props.followBottom && !viewportHeight.value) return [];
   if (actualStartIndex.value > actualEndIndex.value) return [];
   return props.items.slice(actualStartIndex.value, actualEndIndex.value + 1);
 });
 
 /** 测量可见项的真实 DOM 高度，允许 0.5px 误差 */
 const measureItemHeights = (): void => {
-  if (props.itemFixed || props.exactItemHeights || !itemRefs.value.length || !props.items.length)
+  if (
+    disposed ||
+    props.itemFixed ||
+    props.exactItemHeights ||
+    !itemRefs.value.length ||
+    props.items.length === 0
+  )
     return;
+  const saved = anchor();
   let hasChanges = false;
   itemRefs.value.forEach((element) => {
     if (!element) return;
@@ -196,10 +244,19 @@ const measureItemHeights = (): void => {
   if (hasChanges) {
     triggerRef(itemHeights);
     updateTops();
+    restoreAnchor(saved);
+    calculateVisibleRange(scrollTop.value);
   }
 };
 
-const debouncedMeasure = useDebounceFn(measureItemHeights, 50);
+const debouncedMeasure = (): void => {
+  if (disposed) return;
+  clearTimeout(measureTimer);
+  measureTimer = setTimeout(() => {
+    measureTimer = undefined;
+    measureItemHeights();
+  }, 50);
+};
 
 let rafId: number | null = null;
 let pendingScrollTarget: HTMLElement | null = null;
@@ -224,6 +281,16 @@ const handleScroll = (event: Event): void => {
   if (rafId === null) {
     rafId = requestAnimationFrame(processScroll);
   }
+};
+
+/** 用户向上阅读时取消尚未执行的贴底纠正，避免测量和输入争抢位置。 */
+const handleScrollIntent = (direction: number): void => {
+  if (direction < 0) bottomRevision++;
+  emit("scrollIntent", direction);
+};
+const handleScrollKey = (event: KeyboardEvent): void => {
+  if (event.target !== scrollRef.value) return;
+  if (["ArrowUp", "PageUp", "Home"].includes(event.key)) handleScrollIntent(-1);
 };
 
 /** 获取指定索引项的顶部偏移（含 paddingTop） */
@@ -269,7 +336,24 @@ const getDropInfoByOffset = (offsetY: number): { index: number; position: "top" 
 
 /** 滚动到指定像素位置 */
 const scrollToPosition = (top: number, behavior: ScrollBehavior = "auto"): void => {
-  scrollRef.value?.scrollTo({ top, behavior });
+  if (disposed) return;
+  bottomRevision++;
+  scrollTop.value = Math.max(0, top);
+  calculateVisibleRange(scrollTop.value);
+  const element = scrollRef.value;
+  if (element && Math.abs(element.scrollTop - scrollTop.value) > 0.5)
+    element.scrollTo({ top: scrollTop.value, behavior });
+};
+
+/** 先渲染最后一屏，DOM 更新后一次性贴底；多次测量只保留最后的纠正。 */
+const scrollToBottom = (): void => {
+  const current = ++bottomRevision;
+  scrollTop.value = Math.max(0, totalHeight.value + props.paddingBottom - viewportHeight.value);
+  calculateVisibleRange(scrollTop.value);
+  nextTick(() => {
+    if (disposed || current !== bottomRevision) return;
+    scrollToPosition(Math.max(0, totalHeight.value + props.paddingBottom - viewportHeight.value));
+  });
 };
 
 /** 滚动到指定索引项 */
@@ -289,23 +373,32 @@ const scrollToIndex = (index: number, behavior: ScrollBehavior = "auto"): void =
 /** 获取当前滚动位置 */
 const getScrollTop = (): number => scrollTop.value;
 
-watch([() => props.items, () => props.exactItemHeights], () => {
-  initializeHeights();
-  calculateVisibleRange(scrollTop.value);
-  nextTick(debouncedMeasure);
-});
-
 watch(
-  () => props.items.length,
+  () => [props.items, props.items.length, props.exactItemHeights],
   () => {
+    const saved = anchor();
     initializeHeights();
+    restoreAnchor(saved);
     calculateVisibleRange(scrollTop.value);
+    nextTick(debouncedMeasure);
   },
+  { deep: false },
 );
+
+useResizeObserver(itemRefs, () => {
+  if (!props.itemFixed && !disposed) debouncedMeasure();
+});
 
 watch(viewportHeight, () => {
   calculateVisibleRange(scrollTop.value);
+  if (props.followBottom) scrollToBottom();
 });
+watch(
+  () => props.followBottom,
+  (value) => {
+    if (value) scrollToBottom();
+  },
+);
 
 watch(
   () => [actualStartIndex.value, actualEndIndex.value],
@@ -317,7 +410,8 @@ watch(
 
 onMounted(() => {
   initializeHeights();
-  calculateVisibleRange(0);
+  if (props.followBottom) scrollToBottom();
+  else calculateVisibleRange(0);
   if (props.defaultScrollIndex) scrollToIndex(props.defaultScrollIndex);
   nextTick(() => {
     if (!props.itemFixed) measureItemHeights();
@@ -348,6 +442,8 @@ onActivated(() => {
 });
 
 onUnmounted(() => {
+  disposed = true;
+  clearTimeout(measureTimer);
   if (rafId !== null) {
     cancelAnimationFrame(rafId);
     rafId = null;
@@ -361,6 +457,7 @@ defineExpose({
   actualStartIndex,
   scrollTo: scrollToPosition,
   scrollToIndex,
+  scrollToBottom,
   getScrollTop,
   getItemTop,
   getDropInfoByOffset,
@@ -396,7 +493,11 @@ defineExpose({
               ? '[&::-webkit-scrollbar-thumb]:bg-cover/25 [&::-webkit-scrollbar-thumb:hover]:bg-cover/45'
               : '',
           ]"
+          tabindex="0"
           @scroll="handleScroll"
+          @wheel.passive="handleScrollIntent($event.deltaY)"
+          @touchstart.passive="handleScrollIntent(-1)"
+          @keydown="handleScrollKey"
         >
           <div
             v-show="items.length > 0"

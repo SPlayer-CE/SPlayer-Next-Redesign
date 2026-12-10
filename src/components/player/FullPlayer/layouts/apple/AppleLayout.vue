@@ -1,14 +1,21 @@
 <script setup lang="ts">
 import { useStatusStore } from "@/stores/status";
 import { useMediaStore } from "@/stores/media";
+import { useSettingsStore } from "@/stores/settings";
+import { useTogetherPresence } from "@/composables/useTogetherPresence";
 import { setPlayerExpanded } from "@/services/playerTransition";
 import { useFullPlayer } from "../../context";
 
 const { t } = useI18n();
 const status = useStatusStore();
 const media = useMediaStore();
+const settings = useSettingsStore();
 const { showLyric } = storeToRefs(status);
 const { onBarEnter, onBarLeave } = useFullPlayer();
+const { active: togetherActive } = useTogetherPresence();
+const showTogether = computed(
+  () => togetherActive.value && settings.player.togetherAvatarsInFullPlayer,
+);
 
 const hasLyric = computed(() => media.parsedLyric.length > 0 || media.lyricLoading);
 
@@ -56,10 +63,13 @@ const toggleLyric = (): void => {
       :style="{ transform: infoCentered ? 'translateX(calc(50vw - 50%))' : undefined }"
     >
       <div
-        class="w-[min(50vh,38vw)] flex flex-col gap-[4vh]"
+        class="w-[min(50vh,38vw)] flex flex-col gap-[3vh]"
         @mouseenter="onBarEnter"
         @mouseleave="onBarLeave"
       >
+        <div v-if="showTogether" class="flex justify-center">
+          <TogetherAudience :visible="showTogether && status.isPlayerExpanded" />
+        </div>
         <PlayerCover
           class="w-full aspect-square rounded-xl shadow-[0_16px_40px_rgba(0,0,0,0.3)] transition-shadow duration-500 ease-out"
         />

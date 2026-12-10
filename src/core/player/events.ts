@@ -12,6 +12,7 @@ import * as abLoop from "@/services/abLoop";
 import * as cacheScheduler from "@/services/cacheScheduler";
 import { setDeviceVolume } from "@/services/deviceVolume";
 import * as playStats from "./stats";
+import { ownsTogetherPlayback, notifyTogetherTrackEnded } from "@/services/togetherSession";
 import {
   applySavedVolumeForActiveDevice,
   confirmPlaybackProgress,
@@ -63,6 +64,11 @@ const finishCurrentTrack = async (generation?: number): Promise<void> => {
     playStats.onTrackEnded(repeatOne && !stopByTimer);
     // 定时关闭"等本曲结束"模式
     if (stopByTimer) return;
+    if (ownsTogetherPlayback()) {
+      await notifyTogetherTrackEnded();
+      return;
+    }
+    // 单曲循环：seek 回开头继续播放
     if (repeatOne) {
       await restartCurrentTrack();
     } else {

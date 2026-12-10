@@ -3,6 +3,7 @@
 @import "./reduced-motion.css";
 @import "./view-transitions.css";
 @import "./liquid-glass.css";
+@import "./together.css";
 
 * {
   margin: 0;

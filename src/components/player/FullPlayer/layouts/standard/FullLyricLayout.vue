@@ -1,9 +1,16 @@
 <script setup lang="ts">
 import { useStatusStore } from "@/stores/status";
 import { useMediaStore } from "@/stores/media";
+import { useSettingsStore } from "@/stores/settings";
+import { useTogetherPresence } from "@/composables/useTogetherPresence";
 
 const status = useStatusStore();
 const media = useMediaStore();
+const settings = useSettingsStore();
+const { active: togetherActive } = useTogetherPresence();
+const showTogether = computed(
+  () => togetherActive.value && settings.player.togetherAvatarsInFullPlayer,
+);
 
 const hasLyric = computed(() => media.parsedLyric.length > 0 || media.lyricLoading);
 
@@ -21,6 +28,9 @@ const lyricVisible = computed(() => hasLyric.value && !status.fullQueueOpen);
       <PlayerLyric :visible="lyricVisible">
         <template #header>
           <div class="shrink-0 pt-2 pb-6">
+            <div class="fullscreen-audience" :class="{ 'has-together': showTogether }">
+              <TogetherAudience :visible="showTogether && status.isPlayerExpanded" />
+            </div>
             <PlayerData simple />
           </div>
         </template>
@@ -46,3 +56,23 @@ const lyricVisible = computed(() => hasLyric.value && !status.fullQueueOpen);
   </div>
   <PlayerBottomBar />
 </template>
+
+<style scoped>
+.fullscreen-audience {
+  height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    height var(--together-duration) var(--together-easing),
+    opacity var(--together-duration) var(--together-easing);
+}
+.fullscreen-audience.has-together {
+  height: calc(clamp(48px, 9vh, 80px) + 60px);
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fullscreen-audience {
+    transition: none;
+  }
+}
+</style>

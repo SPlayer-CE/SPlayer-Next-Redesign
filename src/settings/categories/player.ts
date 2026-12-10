@@ -1,4 +1,3 @@
-import { useSettingsStore } from "@/stores/settings";
 import type { SettingCategory } from "@/types/settings-schema";
 import DeviceSelector from "@/components/settings/custom/DeviceSelector.vue";
 import { isWin } from "@/utils/config";
@@ -7,6 +6,7 @@ import { getActiveDeviceId } from "@/core/player";
 import { setDeviceVolume } from "@/services/deviceVolume";
 import { useStatusStore } from "@/stores/status";
 import AutoMixComponents from "@/components/settings/custom/AutoMixComponents.vue";
+import { useSettingsStore } from "@/stores/settings";
 
 const playerCategory: SettingCategory = {
   id: "player",
@@ -15,6 +15,12 @@ const playerCategory: SettingCategory = {
     {
       id: "playControl",
       items: [
+        {
+          key: "crossDeviceResume",
+          type: "switch",
+          binding: { store: "settings", path: "system.player.crossDeviceResume" },
+          defaultValue: true,
+        },
         {
           key: "autoPlay",
           type: "switch",
@@ -188,6 +194,53 @@ const playerCategory: SettingCategory = {
             },
           ],
           childrenCondition: () => useSettingsStore().player.transitionMode !== "none",
+        },
+      ],
+    },
+    {
+      id: "playTransition",
+      items: [
+        {
+          key: "fadeEnabled",
+          type: "switch",
+          binding: { store: "settings", path: "system.player.fadeEnabled" },
+          defaultValue: true,
+          children: [
+            {
+              key: "fadeDuration",
+              type: "slider",
+              binding: { store: "settings", path: "system.player.fadeDuration" },
+              min: 100,
+              max: 600,
+              step: 100,
+              defaultValue: 200,
+              marks: { 100: "100", 200: "200", 600: "600" },
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "listenTogether",
+      tag: { text: "Beta" },
+      items: [
+        {
+          key: "togetherAutoRecommend",
+          type: "switch",
+          binding: { store: "settings", path: "system.player.togetherAutoRecommend" },
+          defaultValue: true,
+        },
+        {
+          key: "togetherAvatarsInBar",
+          type: "switch",
+          binding: { store: "settings", path: "player.togetherAvatarsInBar" },
+          defaultValue: true,
+        },
+        {
+          key: "togetherAvatarsInFullPlayer",
+          type: "switch",
+          binding: { store: "settings", path: "player.togetherAvatarsInFullPlayer" },
+          defaultValue: true,
         },
       ],
     },

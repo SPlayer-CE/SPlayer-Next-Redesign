@@ -62,6 +62,12 @@ import { JsPlayerEvent } from "@splayer/audio-engine";
 import type { JsMusicMetadata } from "@splayer/audio-engine";
 import type { AutoMixPrepareOptions, PlaybackTransitionMode } from "@shared/types/automix";
 import { canAutoMix } from "@main/services/automix/planner";
+import {
+  isTogetherPlaybackLocked,
+  canLoadTogetherTrack,
+  canPlayTogetherTrack,
+  routeTogetherControl,
+} from "@main/services/social/playbackOwnership";
 
 type AudioEngineModule = typeof import("@splayer/audio-engine");
 let eventPlayer: InstanceType<AudioEngineModule["AudioPlayer"]> | undefined;
@@ -462,7 +468,12 @@ export const registerPlayerIpc = (): void => {
       preference?: TransitionPreference,
       options?: AutoMixPrepareOptions,
     ): Promise<PreparedTrackResult> => {
+      if (!canLoadTogetherTrack(undefined, source)) return { ready: false };
       const ready = await prepareNextTrack(id, source, startMs, preference, options);
+      if (!canLoadTogetherTrack(undefined, source)) {
+        cancelPreparedTrack(id);
+        return { ready: false };
+      }
       const plan = ready ? getPreparedAutoMixPlan(id) : undefined;
       return {
         ready,
@@ -482,6 +493,10 @@ export const registerPlayerIpc = (): void => {
       options: LoadOptions = {},
       mode: PlaybackTransitionMode = "crossfade",
     ) => {
+      if (!canLoadTogetherTrack(options.meta, source)) {
+        cancelPreparedTrack(id);
+        return fail(ErrorCode.TOGETHER_PLAYBACK_LOCKED);
+      }
       const seq = loadSeq;
       const current = getPlayer();
       try {
@@ -537,6 +552,11 @@ export const registerPlayerIpc = (): void => {
           mode === "gapless" ? true : undefined,
         );
         if (seq !== loadSeq || current !== getPlayer()) return { success: false };
+        if (!canLoadTogetherTrack(options.meta, source)) {
+          current.stop();
+          cancelPreparedTrack(id);
+          return fail(ErrorCode.TOGETHER_PLAYBACK_LOCKED);
+        }
         if (!meta) {
           playerLog.info("交叉过渡未启动，等待正常切歌");
           return { success: false };
@@ -610,6 +630,9 @@ export const registerPlayerIpc = (): void => {
   ipcMain.handle("player:load", async (_event, source: string, options: LoadOptions = {}) => {
     if (options.refreshAt != null && Date.now() >= options.refreshAt) {
       return fail(ErrorCode.MEDIA_URL_EXPIRED);
+    }
+    if (!canLoadTogetherTrack(options.meta, source)) {
+      return fail(ErrorCode.TOGETHER_PLAYBACK_LOCKED);
     }
     cancelPendingReinit();
     const autoPlay = options.autoPlay ?? true;
@@ -720,6 +743,11 @@ export const registerPlayerIpc = (): void => {
         if (options.preparedId) cancelPreparedTrack(options.preparedId);
       });
       if (seq !== loadSeq || inst !== getPlayer()) return fail(ErrorCode.LOAD_SUPERSEDED);
+      if (!canLoadTogetherTrack(options.meta, source)) {
+        inst.stop();
+        return fail(ErrorCode.TOGETHER_PLAYBACK_LOCKED);
+      }
+      if (seq !== loadSeq || inst !== getPlayer()) return fail(ErrorCode.LOAD_SUPERSEDED);
       playerLog.debug(`加载成功: ${authoritative?.title ?? meta.title ?? source}`);
       const state = inst.getStatus().state as PlayerState;
       const result = completeTrackLoad(
@@ -767,6 +795,8 @@ export const registerPlayerIpc = (): void => {
 
   // 恢复播放
   ipcMain.handle("player:play", async () => {
+    if (!canPlayTogetherTrack(nowPlaying.lightSnapshot().track))
+      return fail(ErrorCode.TOGETHER_PLAYBACK_LOCKED);
     try {
       await getPlayer().play();
       return { success: true };
@@ -957,6 +987,9 @@ export const registerPlayerIpc = (): void => {
 
   // 设置播放速度（0.5 ~ 2.0），引擎侧自动 clamp
   ipcMain.handle("player:setSpeed", (_event, speed: number) => {
+    if (!canPlayTogetherTrack(null) && speed !== 1) {
+      return fail(ErrorCode.TOGETHER_PLAYBACK_LOCKED);
+    }
     try {
       getPlayer().setSpeed(speed);
       mediaService.setRate(speed);
@@ -1119,6 +1152,25 @@ export const registerPlayerIpc = (): void => {
   // 系统媒体事件处理
   mediaService.onEvent((event: MediaEvent) => {
     try {
+      // 系统媒体控件也必须先同步房间，不能只改变本机引擎状态。
+      const roomAction =
+        event.type === "Play"
+          ? { action: "resume" as const }
+          : event.type === "Pause" || event.type === "Stop"
+            ? { action: "pause" as const }
+            : event.type === "Seek" && event.positionMs != null
+              ? { action: "seek" as const, positionMs: event.positionMs }
+              : event.type === "NextTrack"
+                ? { action: "next" as const }
+                : event.type === "PrevTrack"
+                  ? { action: "previous" as const }
+                  : null;
+      const room = roomAction && routeTogetherControl(roomAction);
+      if (room) {
+        void room.catch((error) => playerLog.warn("系统媒体房间控制失败", error));
+        return;
+      }
+      if (event.type === "SetRate" && !canPlayTogetherTrack(null)) return;
       const inst = getPlayer();
       switch (event.type) {
         case "Play":

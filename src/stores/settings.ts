@@ -171,6 +171,8 @@ export const useSettingsStore = defineStore(
       snapToLyric: false,
       showLyricInBar: true,
       barLyricMode: "translation",
+      togetherAvatarsInBar: true,
+      togetherAvatarsInFullPlayer: true,
       preloadNextTrack: false,
       transitionMode: "none",
       transitionPreference: "standard",
@@ -479,6 +481,9 @@ export const useSettingsStore = defineStore(
           appearance: AppearanceSettings;
           player: PlayerSettings;
         };
+        if (typeof player.togetherAvatarsInBar !== "boolean") player.togetherAvatarsInBar = true;
+        if (typeof player.togetherAvatarsInFullPlayer !== "boolean")
+          player.togetherAvatarsInFullPlayer = true;
         lyric.lyricSourceOrder = reconcileOrder(lyric.lyricSourceOrder, ALL_PLATFORMS);
         lyric.lyricFormatOrder = reconcileOrder(lyric.lyricFormatOrder, DEFAULT_LYRIC_FORMAT_ORDER);
         appearance.sidebarNavGroups = reconcileNavGroups(appearance.sidebarNavGroups ?? []);

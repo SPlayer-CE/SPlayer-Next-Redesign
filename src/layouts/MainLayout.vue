@@ -222,6 +222,7 @@ const playerBarInnerClass = computed(() => {
   <FullPlayer v-if="fullPlayerLoaded" @vue:mounted="fullPlayerReady = true" />
   <!-- 全局设置 -->
   <SettingsDialog />
+  <TogetherDialog />
   <!-- 更新弹窗 -->
   <UpdateDialog />
   <!-- 评论弹窗 -->

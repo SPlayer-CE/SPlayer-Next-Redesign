@@ -18,7 +18,6 @@ import { useSettingsStore } from "@/stores/settings";
 import { useStatusStore } from "@/stores/status";
 import { useStreamingStore } from "@/stores/streaming";
 import { usePluginsStore } from "@/stores/plugins";
-import { useHistoryStore } from "@/stores/history";
 import { useLibraryStore } from "@/stores/library";
 import * as queue from "@/stores/queue";
 import * as fm from "./fm";
@@ -49,6 +48,14 @@ import { ErrorCode } from "@shared/types/errors";
 import { shouldSkipKeywordTrack } from "@/utils/preset/skipKeywords";
 import { toast } from "@/composables/useToast";
 import i18n from "@/i18n";
+import {
+  ownsTogetherPlayback,
+  controlTogetherPlayback,
+  playTogetherTrack,
+  playTogetherTracks,
+  editTogetherQueue,
+  addTogetherTracks,
+} from "@/services/togetherSession";
 
 /** 加载运行时选项 */
 interface LoadRuntimeOptions {
@@ -188,8 +195,7 @@ export const load = async (
   // 切歌即清空 AB 循环（per-song 状态）
   if (!options.preservePlayback) abLoop.reset();
   // 清除上一次 seek 残留
-  seekTarget = null;
-  playback.setSeeking(false);
+  clearLocalSeek();
   resetForLoad(meta?.duration ?? 0, options.transitionResult?.data?.playback);
   // 非本地并行歌词与取色
   const isOnline = meta?.source !== "local";
@@ -280,6 +286,31 @@ export const load = async (
   }
 };
 
+/** 创建音源重试状态 */
+const createSourceRetryState = (): SourceRetryState => ({
+  skipDownloaded: false,
+  skipCache: false,
+  skipOfficialOnline: false,
+  skippedPluginIds: new Set<string>(),
+});
+
+/**
+ * 根据当前重试状态解析音源
+ * @param track - 要解析的 Track
+ * @param retry - 当前重试状态
+ */
+const resolveTrackSourceWithRetry = (
+  track: Track,
+  retry: SourceRetryState,
+  onError: (error: string) => void,
+): Promise<ResolvedTrackSource | null> =>
+  resolveTrackSource(track, {
+    silent: true,
+    onError,
+    officialOnly: ownsTogetherPlayback(),
+    skipOfficialOnline: retry.skipOfficialOnline,
+    skipPluginIds: [...retry.skippedPluginIds],
+  });
 /**
  * 记录可继续兜底的音源失败
  * @param resolved - 本次加载使用的音源
@@ -290,6 +321,7 @@ const markRetryableSourceFailure = (
   resolved: ResolvedTrackSource,
   retry: SourceRetryState,
 ): boolean => {
+  if (ownsTogetherPlayback()) return false;
   if (resolved.provider === "download" && !retry.skipDownloaded) {
     retry.skipDownloaded = true;
     return true;
@@ -419,6 +451,10 @@ const loadTrack = async (
   options: LoadRuntimeOptions & { restart?: boolean } = {},
 ): Promise<void> => {
   if (!track) return;
+  if (ownsTogetherPlayback()) {
+    await playTogetherTrack(track);
+    return;
+  }
   // 跳过指定关键词歌曲
   const settings = useSettingsStore();
   if (
@@ -621,6 +657,10 @@ export const recoverFromSourceFailure = async (
 
 /** 恢复播放 */
 export const play = async (): Promise<void> => {
+  if (ownsTogetherPlayback()) {
+    await controlTogetherPlayback({ action: "resume" });
+    return;
+  }
   const status = useStatusStore();
   const revision = ++intentRevision;
   playRequested = true;
@@ -691,6 +731,10 @@ export const togglePlay = (): void => {
 
 /** 暂停播放 */
 export const pause = async (): Promise<void> => {
+  if (ownsTogetherPlayback()) {
+    await controlTogetherPlayback({ action: "pause" });
+    return;
+  }
   const intent = playRequested;
   playRequested = false;
   const revision = ++intentRevision;
@@ -717,6 +761,10 @@ export const invalidatePlaybackOperation = (): number => {
 
 /** 停止播放并重置进度 */
 export const stop = async (): Promise<void> => {
+  if (ownsTogetherPlayback()) {
+    await controlTogetherPlayback({ action: "pause" });
+    return;
+  }
   playRequested = false;
   stoppedByUser = true;
   activeSourceProvider = undefined;
@@ -727,6 +775,7 @@ export const stop = async (): Promise<void> => {
   const result = await window.api.player.stop();
   if (token !== trackToken) return;
   if (result.success) {
+    clearLocalSeek();
     status.state = "stopped";
     status.position = 0;
     playback.reset();
@@ -738,6 +787,17 @@ export const stop = async (): Promise<void> => {
  * 后端推送的 position 必须接近此值才会被接受
  */
 let seekTarget: number | null = null;
+let seekTimer: ReturnType<typeof setTimeout> | null = null;
+let seekSerial = 0;
+
+/** 切歌、退出或引擎确认时必须清掉目标与截止定时器，不能永久冻结位置推送。 */
+export const clearLocalSeek = (): void => {
+  seekSerial++;
+  if (seekTimer) clearTimeout(seekTimer);
+  seekTimer = null;
+  seekTarget = null;
+  playback.setSeeking(false);
+};
 
 /**
  * 判断后端推送的 position 是否已到达 seek 目标附近
@@ -748,8 +808,7 @@ export const hasReachedSeekTarget = (position: number): boolean => {
   if (seekTarget === null) return true;
   // 容差：后端推送的位置在 seek 目标 ±1s 内视为已到达
   if (Math.abs(position - seekTarget) < 1000) {
-    seekTarget = null;
-    playback.setSeeking(false);
+    clearLocalSeek();
     return true;
   }
   return false;
@@ -765,6 +824,20 @@ export const isSeeking = (): boolean => seekTarget !== null;
  * @returns 当前请求是否已直接定位或换源定位成功
  */
 export const seek = async (posMs: number, restartRound = false): Promise<boolean> => {
+  if (ownsTogetherPlayback()) {
+    await controlTogetherPlayback({ action: "seek", positionMs: posMs });
+    return true;
+  }
+  return seekLocally(posMs, restartRound);
+};
+
+/**
+ * 房间与普通播放器共用本机跳转，远端校准不再次上报房间控制
+ * @param posMs - 目标位置（毫秒）
+ * @param restartRound - 是否为单曲循环开启新的统计轮次
+ * @returns 当前请求是否已直接定位或换源定位成功
+ */
+export const seekLocally = async (posMs: number, restartRound = false): Promise<boolean> => {
   const status = useStatusStore();
   // 歌曲加载中 seek 无意义：引擎此刻没有可 seek 的解码线程，
   // 且 seekTarget 残留会让加载完成后的 position 推送被持续丢弃
@@ -772,12 +845,7 @@ export const seek = async (posMs: number, restartRound = false): Promise<boolean
   const token = invalidatePlaybackOperation();
   const previousPosition = status.position;
   // 先冻结插值，再写入位置
-  playback.setSeeking(true);
-  status.position = posMs;
-  playback.setCurrentTime(posMs);
-
-  // 设置 seek 目标，屏蔽旧 position 推送
-  seekTarget = posMs;
+  markSeek(posMs);
 
   const result = await (restartRound
     ? window.api.player.seek(posMs, true)
@@ -798,6 +866,22 @@ export const seek = async (posMs: number, restartRound = false): Promise<boolean
     );
   }
   return false;
+};
+
+/**
+ * 标记一次非渲染层发起的 seek
+ * @param posMs - 目标位置（毫秒）
+ */
+export const markSeek = (posMs: number): void => {
+  const status = useStatusStore();
+  if (status.trackLoading) return;
+  invalidatePlaybackOperation();
+  clearLocalSeek();
+  playback.setSeeking(true);
+  status.position = posMs;
+  playback.setCurrentTime(posMs);
+  seekTarget = posMs;
+  seekTimer = setTimeout(clearLocalSeek, 1500);
 };
 
 /**
@@ -855,6 +939,7 @@ export const setVolume = async (vol: number): Promise<void> => {
  * @param v - 速度（0.5 ~ 2.0）
  */
 export const setSpeed = async (v: number): Promise<void> => {
+  if (ownsTogetherPlayback()) return;
   const safe = Number.isFinite(v) ? Math.max(0.5, Math.min(2.0, v)) : 1.0;
   const result = await window.api.player.setSpeed(safe);
   if (result.success) {
@@ -923,6 +1008,10 @@ export const playFrom = async (
   { startIndex, context }: PlayFromOptions = {},
 ): Promise<void> => {
   if (items.length === 0) return;
+  if (ownsTogetherPlayback()) {
+    await playTogetherTracks(items, startIndex);
+    return;
+  }
   const status = useStatusStore();
   const media = useMediaStore();
   // 退出特殊模式
@@ -1062,6 +1151,10 @@ export const dislikeFmTrack = async (): Promise<void> => {
  * @param autoPlay - 是否自动播放
  */
 export const nextTrack = async (autoPlay = true): Promise<void> => {
+  if (ownsTogetherPlayback()) {
+    await controlTogetherPlayback({ action: "next" });
+    return;
+  }
   const status = useStatusStore();
   // 私人 FM
   if (status.fmMode) {
@@ -1232,6 +1325,11 @@ export const trySmartTransition = async (
  * @param index - 队列位置
  */
 export const playAtIndex = async (index: number): Promise<void> => {
+  if (ownsTogetherPlayback()) {
+    const item = queue.queue.value[index];
+    if (item) await playTogetherTrack(item);
+    return;
+  }
   const status = useStatusStore();
   if (index < 0 || index >= queue.queueLength.value) return;
   if (index === status.playIndex) {
@@ -1246,6 +1344,10 @@ export const playAtIndex = async (index: number): Promise<void> => {
 
 /** 播放上一首，首位时回绕到末尾 */
 export const prevTrack = async (): Promise<void> => {
+  if (ownsTogetherPlayback()) {
+    await controlTogetherPlayback({ action: "previous" });
+    return;
+  }
   const status = useStatusStore();
   if (status.fmMode) return;
   if (queue.queueLength.value === 0) return;
@@ -1286,6 +1388,7 @@ const syncPlayMode = (): void => {
  * @param mode - list（列表循环）、one（单曲循环）
  */
 export const setRepeatMode = (mode: RepeatMode): void => {
+  if (ownsTogetherPlayback()) return;
   const status = useStatusStore();
   // 私人 FM 无循环，忽略切换并回推真实模式纠正系统媒体控件
   if (status.fmMode) {
@@ -1319,6 +1422,7 @@ export const toggleShuffleMode = (): void => {
  * @param mode - off（顺序）、on（随机）
  */
 export const setShuffleMode = (mode: ShuffleMode): void => {
+  if (ownsTogetherPlayback()) return;
   const status = useStatusStore();
   // 心动 / 私人 FM 禁止随机、模式无变化时不必洗牌，但都要回推真实模式纠正系统媒体控件
   if (status.heartMode || status.fmMode || status.shuffleMode === mode) {
@@ -1350,6 +1454,11 @@ export const setShuffleMode = (mode: ShuffleMode): void => {
 export const removeFromQueue = async (index: number): Promise<void> => {
   const status = useStatusStore();
   if (index < 0 || index >= queue.queueLength.value) return;
+  if (ownsTogetherPlayback()) {
+    const track = queue.getQueueItem(index)?.track;
+    if (track) await editTogetherQueue({ action: "remove", songId: track.id });
+    return;
+  }
   const isCurrentPlaying = index === status.playIndex;
   queue.removeFromQueue(index);
   if (index < status.playIndex) {
@@ -1399,6 +1508,10 @@ export const insertToQueue = (
   afterIndex?: number,
   context?: PlaybackContext,
 ): number => {
+  if (ownsTogetherPlayback()) {
+    void addTogetherTracks([item]);
+    return -1;
+  }
   const status = useStatusStore();
   const len = queue.queue.value.length;
   const raw = afterIndex ?? status.playIndex + 1;
@@ -1432,6 +1545,10 @@ export const insertManyToQueue = (
   context?: PlaybackContext,
 ): number => {
   if (items.length === 0) return 0;
+  if (ownsTogetherPlayback()) {
+    void addTogetherTracks(items);
+    return 0;
+  }
   const status = useStatusStore();
   const seen = new Set(queue.queue.value.map((track) => track.id));
   const fresh: Track[] = [];
@@ -1451,6 +1568,10 @@ export const insertManyToQueue = (
  * 如果是当前正在播放的歌曲则继续播放，不重新加载
  */
 export const playNow = async (item: Track, context?: PlaybackContext): Promise<void> => {
+  if (ownsTogetherPlayback()) {
+    await playTogetherTrack(item);
+    return;
+  }
   const status = useStatusStore();
   const media = useMediaStore();
   // 同一首歌且已成功加载
@@ -1516,6 +1637,21 @@ export const playFiles = async (filePaths: string[]): Promise<void> => {
  * @param toIndex - 目标位置
  */
 export const moveInQueue = (fromIndex: number, toIndex: number): void => {
+  if (ownsTogetherPlayback()) {
+    const ids = queue.queue.value.map((track) => track.id);
+    if (
+      fromIndex < 0 ||
+      toIndex < 0 ||
+      fromIndex >= ids.length ||
+      toIndex >= ids.length ||
+      fromIndex === toIndex
+    )
+      return;
+    const [songId] = ids.splice(fromIndex, 1);
+    ids.splice(toIndex, 0, songId);
+    void editTogetherQueue({ action: "move", songId, beforeId: ids[toIndex + 1] });
+    return;
+  }
   const status = useStatusStore();
   queue.moveInQueue(fromIndex, toIndex);
   // 根据移动方向调整 playIndex
