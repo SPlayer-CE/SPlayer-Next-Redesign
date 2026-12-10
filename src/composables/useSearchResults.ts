@@ -2,6 +2,11 @@ import type { Ref } from "vue";
 import { useDataStore } from "@/stores/data";
 import { getSearchSuggest, type SuggestData, type SuggestSimpleItem } from "@/apis/search/suggest";
 import { songsByIds as getNeteaseSongsByIds } from "@/apis/song/netease";
+import {
+  fetchNcmToplists,
+  fetchNcmToplistTracks,
+  type NeteaseToplistItem,
+} from "@/apis/recommend/netease";
 import { navigateToAlbum, navigateToArtist, navigateToPlaylist } from "@/utils/navigate";
 import type { LinkType } from "@/utils/link";
 import type { Track, TrackSource } from "@shared/types/player";
@@ -12,22 +17,22 @@ import IconLucideMusic from "~icons/lucide/music";
 import IconLucideUser from "~icons/lucide/user";
 import IconLucideDisc from "~icons/lucide/disc";
 import IconLucideListMusic from "~icons/lucide/list-music";
-import IconLucideRepeat from "~icons/lucide/repeat";
+import IconLucideFlame from "~icons/lucide/flame";
 
 type SuggestKind = "song" | "artist" | "album" | "playlist";
 
 const EMPTY_SUGGEST: SuggestData = { songs: [], albums: [], artists: [], playlists: [] };
 const EMPTY_LOCAL: LibraryQuickSearchResult = { tracks: [], albums: [], artists: [] };
-/** 默认视图每组展示的曲目数 */
-const PLAYED_TRACK_LIMIT = 5;
-/** 播放次数达到此值才算「反复聆听」，与首页一致 */
-const REPEAT_PLAY_COUNT = 2;
+/** 默认视图展示的 NCM 榜单数量 */
+const TOPLIST_LIMIT = 8;
+/** 每个 NCM 榜单展示的精选歌曲数量 */
+const TOPLIST_TRACK_LIMIT = 8;
 
 /**
- * 搜索窗结果：在线建议与本地曲库合并分组，以及默认视图的播放记录
+ * 搜索窗结果：在线建议与本地曲库合并分组，以及默认视图的 NCM 歌曲榜单
  * @param keyword - 去除首尾空白后的输入
  * @param close - 关闭搜索窗
- * @returns 结果分组、播放记录分组及资源跳转
+ * @returns 结果分组、NCM 榜单状态及资源跳转
  */
 export const useSearchResults = (keyword: Ref<string>, close: () => void) => {
   const { t } = useI18n();
@@ -35,8 +40,15 @@ export const useSearchResults = (keyword: Ref<string>, close: () => void) => {
 
   const suggest = shallowRef<SuggestData>(EMPTY_SUGGEST);
   const localResult = shallowRef<LibraryQuickSearchResult>(EMPTY_LOCAL);
-  const recentTracks = shallowRef<Track[]>([]);
-  const repeatTracks = shallowRef<Track[]>([]);
+  const toplists = shallowRef<NeteaseToplistItem[]>([]);
+  const activeToplistId = ref("");
+  const toplistTracks = shallowRef<Track[]>([]);
+  const toplistLoading = ref(false);
+  let toplistTrackToken = 0;
+
+  const activeToplist = computed(
+    () => toplists.value.find((item) => item.id === activeToplistId.value) ?? null,
+  );
 
   const loadSuggest = useDebounceFn(async (word: string) => {
     try {
@@ -65,27 +77,66 @@ export const useSearchResults = (keyword: Ref<string>, close: () => void) => {
     loadLocal(word);
   });
 
-  /** 拉取最近播放与反复聆听，反复聆听排除已在最近播放中的曲目 */
-  const loadPlayedTracks = async (): Promise<void> => {
-    try {
-      // 多取一倍，给去重留余量
-      const [recent, top] = await Promise.all([
-        window.api.stats.getRecentTracks(PLAYED_TRACK_LIMIT),
-        window.api.stats.getTopTracks(PLAYED_TRACK_LIMIT * 2),
-      ]);
-      const recentKeys = new Set(recent.map((track) => `${track.source}:${track.id}`));
-      recentTracks.value = recent;
-      repeatTracks.value = top
-        .filter(
-          (entry) =>
-            entry.playCount >= REPEAT_PLAY_COUNT &&
-            !recentKeys.has(`${entry.track.source}:${entry.track.id}`),
-        )
-        .slice(0, PLAYED_TRACK_LIMIT)
-        .map((entry) => entry.track);
-    } catch (err) {
-      console.warn("[NavSearch] played tracks failed:", err);
+  /**
+   * 拉取指定 NCM 榜单的精选歌曲
+   * @param id - 榜单 ID
+   */
+  const loadToplistTracks = async (id: string): Promise<void> => {
+    if (!id) {
+      toplistTracks.value = [];
+      return;
     }
+    const token = ++toplistTrackToken;
+    toplistLoading.value = true;
+    try {
+      const tracks = await fetchNcmToplistTracks(id, TOPLIST_TRACK_LIMIT);
+      if (token === toplistTrackToken && activeToplistId.value === id) {
+        toplistTracks.value = tracks;
+      }
+    } catch (err) {
+      console.warn("[NavSearch] toplist tracks failed:", err);
+      if (token === toplistTrackToken) toplistTracks.value = [];
+    } finally {
+      if (token === toplistTrackToken) toplistLoading.value = false;
+    }
+  };
+
+  /**
+   * 切换当前展示的 NCM 榜单
+   * @param id - 目标榜单 ID
+   */
+  const selectToplist = (id: string): void => {
+    if (!id || id === activeToplistId.value) return;
+    activeToplistId.value = id;
+    void loadToplistTracks(id);
+  };
+
+  /** 拉取 NCM 歌曲榜单列表并加载当前榜单曲目 */
+  const loadToplists = async (): Promise<void> => {
+    try {
+      const list = await fetchNcmToplists(TOPLIST_LIMIT);
+      toplists.value = list;
+      if (list.length === 0) {
+        activeToplistId.value = "";
+        toplistTracks.value = [];
+        return;
+      }
+      const targetId = list.some((item) => item.id === activeToplistId.value)
+        ? activeToplistId.value
+        : list[0].id;
+      activeToplistId.value = targetId;
+      await loadToplistTracks(targetId);
+    } catch (err) {
+      console.warn("[NavSearch] toplists failed:", err);
+    }
+  };
+
+  /** 跳转到当前选中榜单的完整歌单详情页 */
+  const openActiveToplist = (): void => {
+    const current = activeToplist.value;
+    if (!current) return;
+    close();
+    navigateToPlaylist(current.id, { source: "netease", name: current.name });
   };
 
   /**
@@ -224,23 +275,29 @@ export const useSearchResults = (keyword: Ref<string>, close: () => void) => {
     ].filter((sec) => sec.items.length > 0);
   });
 
-  /** 默认视图的继续聆听与反复聆听分组，无播放记录时为空 */
-  const playedSections = computed<SearchCommandSection[]>(() =>
-    [
+  /** 默认视图的 NCM 歌曲榜单分组，未拉取到榜单时为空 */
+  const toplistSections = computed<SearchCommandSection[]>(() => {
+    if (!activeToplist.value || toplistTracks.value.length === 0) return [];
+    return [
       {
-        kind: "recent",
-        icon: IconLucideMusic,
-        label: t("home.continue.continueTitle"),
-        items: recentTracks.value.map((track) => toTrackItem(track, "recent", false)),
+        kind: "ncm-toplist",
+        icon: IconLucideFlame,
+        label: t("nav.searchSection.ncmToplist"),
+        items: toplistTracks.value.map((track) => toTrackItem(track, "ncm-toplist", false)),
       },
-      {
-        kind: "repeat",
-        icon: IconLucideRepeat,
-        label: t("home.continue.repeatTitle"),
-        items: repeatTracks.value.map((track) => toTrackItem(track, "repeat", false)),
-      },
-    ].filter((sec) => sec.items.length > 0),
-  );
+    ];
+  });
 
-  return { resultSections, playedSections, loadPlayedTracks, openResource };
+  return {
+    resultSections,
+    toplists,
+    activeToplistId,
+    activeToplist,
+    toplistLoading,
+    toplistSections,
+    loadToplists,
+    selectToplist,
+    openActiveToplist,
+    openResource,
+  };
 };

@@ -331,4 +331,5 @@ export const applyThemeToDOM = (
   );
   root.style.setProperty("--s-cover-base", coverColorHex ? hexToRgb(coverColorHex) : "20 20 28");
   root.classList.toggle("dark", isDark);
+  root.classList.toggle("light", !isDark);
 };

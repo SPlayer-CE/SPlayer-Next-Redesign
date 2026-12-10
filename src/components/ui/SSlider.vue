@@ -330,7 +330,7 @@ const onPointerUp = (): void => {
         />
       </div>
       <div
-        class="s-slider-thumb absolute rounded-full shadow-sm transition-[transform,opacity] duration-150"
+        class="s-slider-thumb absolute rounded-full border border-solid border-white/60 shadow-[0_2px_8px_rgb(0_0_0/0.25),inset_0_1px_1px_rgb(255_255_255/0.7)] transition-[transform,opacity] duration-180 ease-[var(--lg-spring)] hover:scale-115"
         :class="[
           thumbVisible ? 'scale-100 opacity-100' : 'scale-0 opacity-0',
           cover ? 'bg-cover/100' : 'bg-primary',
@@ -390,7 +390,7 @@ const onPointerUp = (): void => {
         />
       </div>
       <div
-        class="s-slider-thumb absolute rounded-full shadow-sm transition-[transform,opacity] duration-150"
+        class="s-slider-thumb absolute rounded-full border border-solid border-white/60 shadow-[0_2px_8px_rgb(0_0_0/0.25),inset_0_1px_1px_rgb(255_255_255/0.7)] transition-[transform,opacity] duration-180 ease-[var(--lg-spring)] hover:scale-115"
         :class="[
           thumbVisible ? 'scale-100 opacity-100' : 'scale-0 opacity-0',
           cover ? 'bg-cover/100' : 'bg-primary',
@@ -444,7 +444,7 @@ const onPointerUp = (): void => {
     >
       <div
         ref="popoverContentRef"
-        class="s-slider-popover-content rounded-lg px-2 py-1 text-xs font-medium shadow-lg whitespace-nowrap border border-solid bg-surface-bright text-on-surface border-outline-variant/30"
+        class="s-slider-popover-content glass-elevated rounded-xl px-2.5 py-1 text-xs font-medium whitespace-nowrap text-on-surface"
         :style="{
           maxWidth: 'min(360px, calc(100vw - 16px))',
           overflow: 'hidden',
@@ -470,7 +470,7 @@ const onPointerUp = (): void => {
       }"
     >
       <div
-        class="s-slider-popover-content rounded-lg px-2 py-1 text-xs font-medium shadow-lg whitespace-nowrap border border-solid bg-surface-bright text-on-surface border-outline-variant/30"
+        class="s-slider-popover-content glass-elevated rounded-xl px-2.5 py-1 text-xs font-medium whitespace-nowrap text-on-surface"
       >
         <slot name="popover" :value="displayValue" />
       </div>

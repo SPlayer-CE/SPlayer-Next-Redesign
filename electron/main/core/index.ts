@@ -110,7 +110,7 @@ export const initApp = (): void => {
   registerCacheScheme();
   // 其他初始化
   app.whenReady().then(() => {
-    electronApp.setAppUserModelId("top.imsyy.splayer-next");
+    electronApp.setAppUserModelId("top.imsyy.splayer-next-redesign");
     // 注册 cache:// 协议处理
     handleCacheProtocol();
     handleCacheProtocolOnPartition(MAIN_PARTITION);

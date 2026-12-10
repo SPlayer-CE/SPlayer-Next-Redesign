@@ -141,3 +141,101 @@ export const fetchNewAlbums = async (): Promise<CoverItem[]> => {
   const body = await neteaseApi.album_new<{ albums?: unknown[] }>({ limit: HOME_GRID_LIMIT });
   return (body?.albums ?? []).map((raw) => albumToCoverItem(toAlbum(raw)));
 };
+
+/** NCM 榜单预览曲目 */
+export interface NeteaseToplistPreviewTrack {
+  /** 歌曲名称 */
+  title: string;
+  /** 歌手名称 */
+  artist: string;
+}
+
+/** NCM 歌曲榜单信息 */
+export interface NeteaseToplistItem {
+  /** 榜单歌单 ID */
+  id: string;
+  /** 榜单名称 */
+  name: string;
+  /** 榜单封面（300px 缩略图） */
+  cover: string;
+  /** 更新频率说明 */
+  updateFrequency: string;
+  /** 榜单简介 */
+  description?: string;
+  /** 前三首预览曲目 */
+  previewTracks: NeteaseToplistPreviewTrack[];
+}
+
+interface RawToplistItem {
+  id: number | string;
+  name?: string;
+  coverImgUrl?: string;
+  updateFrequency?: string;
+  description?: string;
+  tracks?: { first?: string; second?: string }[];
+}
+
+const TOPLIST_CACHE_TTL_MS = 10 * 60 * 1000;
+const TOPLIST_TRACK_CACHE_LIMIT = 12;
+
+let cachedToplists: { items: NeteaseToplistItem[]; expiresAt: number } | null = null;
+const toplistTracksCache = new Map<string, { tracks: Track[]; expiresAt: number }>();
+
+/**
+ * 获取 NCM 歌曲榜单列表
+ * @param limit - 最多返回的榜单数量，默认 8 个
+ * @returns NCM 歌曲榜单数组
+ */
+export const fetchNcmToplists = async (limit = 8): Promise<NeteaseToplistItem[]> => {
+  const now = Date.now();
+  if (cachedToplists && cachedToplists.expiresAt > now) {
+    return cachedToplists.items.slice(0, limit);
+  }
+  const body = await neteaseApi.toplist_detail<{ list?: RawToplistItem[] }>();
+  const items: NeteaseToplistItem[] = (body?.list ?? [])
+    .filter((item) => item?.id && item?.name)
+    .map((item) => ({
+      id: String(item.id),
+      name: item.name!,
+      cover: withPicSize(item.coverImgUrl) ?? "",
+      updateFrequency: item.updateFrequency ?? "",
+      description: item.description || undefined,
+      previewTracks: (item.tracks ?? [])
+        .filter((track) => track.first)
+        .map((track) => ({
+          title: track.first!,
+          artist: track.second ?? "",
+        })),
+    }));
+  if (items.length > 0) {
+    cachedToplists = { items, expiresAt: now + TOPLIST_CACHE_TTL_MS };
+  }
+  return items.slice(0, limit);
+};
+
+/**
+ * 获取指定 NCM 榜单的前若干首歌曲
+ * @param toplistId - 榜单歌单 ID
+ * @param limit - 截取的歌曲数量，默认 8 首
+ * @returns 榜单曲目列表
+ */
+export const fetchNcmToplistTracks = async (toplistId: string, limit = 8): Promise<Track[]> => {
+  const now = Date.now();
+  const cached = toplistTracksCache.get(toplistId);
+  if (cached && cached.expiresAt > now) {
+    return cached.tracks.slice(0, limit);
+  }
+  const body = await neteaseApi.playlist_detail<{ playlist?: { tracks?: unknown[] } }>({
+    id: toplistId,
+    s: 0,
+  });
+  const tracks = songsToTracks(body?.playlist?.tracks as NeteaseSong[] | undefined);
+  if (tracks.length > 0) {
+    if (toplistTracksCache.size >= TOPLIST_TRACK_CACHE_LIMIT) {
+      const oldestKey = toplistTracksCache.keys().next().value;
+      if (oldestKey) toplistTracksCache.delete(oldestKey);
+    }
+    toplistTracksCache.set(toplistId, { tracks, expiresAt: now + TOPLIST_CACHE_TTL_MS });
+  }
+  return tracks.slice(0, limit);
+};

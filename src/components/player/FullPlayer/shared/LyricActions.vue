@@ -95,7 +95,7 @@ const resetLyricOffset = (): void => writeOffset(0);
     <SPopover v-model:open="offsetPopoverOpen" trigger="click" side="left" :side-offset="8" cover>
       <template #trigger>
         <div
-          class="inline-flex items-center justify-center gap-0.5 h-6 w-10 rounded-md cursor-pointer border border-solid border-cover/30 bg-cover/8 hover:bg-cover/15 transition-colors tabular-nums"
+          class="inline-flex items-center justify-center gap-0.5 h-6.5 w-11 rounded-full cursor-pointer glass-cover hover:bg-cover/20 transition-[background-color,transform] duration-200 active:scale-95 tabular-nums"
           :class="!hasTrack ? 'opacity-40 cursor-not-allowed pointer-events-none' : ''"
         >
           <span class="text-xs font-medium text-cover">

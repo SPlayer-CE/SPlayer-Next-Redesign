@@ -21,17 +21,19 @@ const emit = defineEmits<{
   <SwitchRoot
     :model-value="modelValue"
     :disabled="disabled"
-    class="group relative inline-flex items-center w-10 h-5.5 shrink-0 border-none p-0 cursor-pointer outline-none transition-[background-color] duration-300 disabled:opacity-40 disabled:cursor-not-allowed"
+    class="group relative inline-flex items-center w-10.5 h-6 shrink-0 border border-solid p-0 cursor-pointer outline-none backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-300 disabled:opacity-40 disabled:cursor-not-allowed"
     :class="[
-      modelValue ? 'bg-primary/80 hover:bg-primary/70' : 'bg-on-surface/20 hover:bg-on-surface/30',
+      modelValue
+        ? 'bg-primary/85 border-white/30 shadow-[inset_0_1px_1px_rgb(255_255_255/0.35),0_2px_8px_rgb(var(--s-primary)/0.3)] hover:bg-primary/95'
+        : 'bg-on-surface/14 border-on-surface/12 shadow-[inset_0_1px_2px_rgb(0_0_0/0.12)] hover:bg-on-surface/22',
       round ? 'rounded-full' : 'rounded-lg',
     ]"
     @update:model-value="emit('update:modelValue', $event)"
   >
     <SwitchThumb
-      class="block h-4 w-4 bg-white pointer-events-none transition-[transform,width] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] group-active:w-5"
+      class="block h-4.5 w-4.5 bg-white pointer-events-none shadow-[0_2px_6px_rgb(0_0_0/0.22),inset_0_1px_0.5px_rgb(255_255_255/0.9)] transition-[transform,width] duration-320 ease-[var(--lg-spring)] group-active:w-5.5"
       :class="[
-        modelValue ? 'translate-x-5.25 group-active:translate-x-4.25' : 'translate-x-0.75',
+        modelValue ? 'translate-x-5 group-active:translate-x-4' : 'translate-x-0.5',
         round ? 'rounded-full' : 'rounded-md',
       ]"
     />

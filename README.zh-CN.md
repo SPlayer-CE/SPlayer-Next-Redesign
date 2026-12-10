@@ -1,17 +1,17 @@
 <div align="center">
 
-<img alt="SPlayer-Next logo" width="120" height="120" src="public/icons/favicon.png" />
+<img alt="SPlayer Next Redesign logo" width="120" height="120" src="public/icons/favicon.png" />
 
-<h2>SPlayer-Next</h2>
+<h2>SPlayer Next Redesign</h2>
 
-<p>🎵 跨平台桌面音乐播放器，支持丰富的歌词展现形式与广泛的音频格式</p>
+<p>🎵 采用 Liquid Glass 视觉风格重构的跨平台桌面音乐播放器，支持丰富的歌词展现形式与广泛的音频格式</p>
 
-<p>「<a href="https://github.com/SPlayer-Dev/SPlayer">SPlayer</a>」的继任版本</p>
+<p>基于「<a href="https://github.com/SPlayer-Dev/SPlayer-Next">SPlayer-Next</a>」的第三方二改版本</p>
 
-[![Stars](https://img.shields.io/github/stars/SPlayer-Dev/SPlayer-Next?style=flat)](https://github.com/SPlayer-Dev/SPlayer-Next/stargazers)
-[![Release](https://img.shields.io/github/v/release/SPlayer-Dev/SPlayer-Next)](https://github.com/SPlayer-Dev/SPlayer-Next/releases)
-[![License](https://img.shields.io/github/license/SPlayer-Dev/SPlayer-Next)](https://github.com/SPlayer-Dev/SPlayer-Next/blob/main/LICENSE)
-[![Issues](https://img.shields.io/github/issues/SPlayer-Dev/SPlayer-Next)](https://github.com/SPlayer-Dev/SPlayer-Next/issues)
+[![Stars](https://img.shields.io/github/stars/SPlayer-CE/SPlayer-Next-Redesign?style=flat)](https://github.com/SPlayer-CE/SPlayer-Next-Redesign/stargazers)
+[![Release](https://img.shields.io/github/v/release/SPlayer-CE/SPlayer-Next-Redesign)](https://github.com/SPlayer-CE/SPlayer-Next-Redesign/releases)
+[![License](https://img.shields.io/github/license/SPlayer-CE/SPlayer-Next-Redesign)](https://github.com/SPlayer-CE/SPlayer-Next-Redesign/blob/main/LICENSE)
+[![Issues](https://img.shields.io/github/issues/SPlayer-CE/SPlayer-Next-Redesign)](https://github.com/SPlayer-CE/SPlayer-Next-Redesign/issues)
 
 [English](./README.md) | **简体中文**
 

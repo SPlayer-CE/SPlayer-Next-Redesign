@@ -59,7 +59,10 @@ const hasTrack = computed(() => !!media.track);
       variant="secondary"
       circle
       ripple
-      :class="[compact ? 'mx-0.5' : 'mx-1', 'will-change-transform']"
+      :class="[
+        compact ? 'mx-0.5' : 'mx-1',
+        'will-change-transform border border-solid border-primary/25 shadow-[0_4px_16px_-2px_rgb(var(--s-primary)/0.3),inset_0_1px_0.5px_rgb(255_255_255/0.4)]',
+      ]"
       :size="compact ? 40 : 44"
       :loading="isLoading"
       :disabled="!hasTrack && !isLoading"

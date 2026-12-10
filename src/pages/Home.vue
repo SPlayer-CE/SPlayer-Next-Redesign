@@ -5,12 +5,11 @@ import type { Track } from "@shared/types/player";
 import type { CoverItem } from "@/types/artist";
 import { useHomeHeader } from "@/composables/home/useHomeHeader";
 import { useDailyRecommend } from "@/composables/home/useDailyRecommend";
-import { useContinueListening } from "@/composables/home/useContinueListening";
 import { useQuickActions } from "@/composables/home/useQuickActions";
 import { useHomeDiscover } from "@/composables/home/useHomeDiscover";
 import { useFloatingPlayerBar } from "@/composables/useFloatingPlayerBar";
+import { fetchNcmToplists, type NeteaseToplistItem } from "@/apis/recommend/netease";
 import { navigateToPlaylist, navigateToArtist, navigateToAlbum } from "@/utils/navigate";
-import * as player from "@/core/player";
 
 const { t } = useI18n();
 const { isFloatingBar } = useFloatingPlayerBar();
@@ -28,13 +27,20 @@ const {
 } = useDailyRecommend();
 /** 快捷入口 */
 const { quickActions } = useQuickActions();
-/** 继续聆听 / 反复聆听 */
-const {
-  items: continueItems,
-  title: continueTitle,
-  subtitle: continueSubtitle,
-  load: loadContinue,
-} = useContinueListening();
+/** NCM 歌曲榜单 */
+const toplists = shallowRef<NeteaseToplistItem[]>([]);
+const toplistLoading = ref(false);
+
+const loadToplists = async (): Promise<void> => {
+  toplistLoading.value = true;
+  try {
+    toplists.value = await fetchNcmToplists(8);
+  } catch (err) {
+    console.warn("[Home] load NCM toplists failed:", err);
+  } finally {
+    toplistLoading.value = false;
+  }
+};
 
 /** 推荐内容：推荐歌单 / 雷达 / 歌手 / 新碟 */
 const {
@@ -50,7 +56,7 @@ const {
 onMounted(() => {
   void loadHeader();
   void loadHero();
-  void loadContinue();
+  void loadToplists();
   void loadDiscover();
 });
 
@@ -59,6 +65,11 @@ const artistName = (track: Track): string => track.artists.map((artist) => artis
 
 /** 序号补零为两位 */
 const trackNo = (index: number): string => String(index + 1).padStart(2, "0");
+
+/** 打开 NCM 榜单详情 */
+const openToplist = (item: NeteaseToplistItem): void => {
+  navigateToPlaylist(item.id, { source: "netease", name: item.name });
+};
 
 /** 打开歌单详情 */
 const openPlaylist = (item: CoverItem): void => {
@@ -179,54 +190,68 @@ const openAlbum = (item: CoverItem): void => {
           </div>
         </SCard>
       </section>
-      <!-- 继续聆听 / 反复聆听 -->
+      <!-- NCM 歌曲榜单 -->
       <section class="flex flex-col gap-3">
         <div>
-          <h3 class="text-lg font-semibold text-on-surface">{{ continueTitle }}</h3>
-          <p v-if="continueSubtitle" class="mt-0.5 text-xs text-on-surface-variant/50">
-            {{ continueSubtitle }}
-          </p>
+          <h3 class="text-lg font-semibold text-on-surface">{{ t("home.toplist.title") }}</h3>
+          <p class="mt-0.5 text-xs text-on-surface-variant/50">{{ t("home.toplist.subtitle") }}</p>
         </div>
-        <div v-if="continueItems.length > 0" class="grid grid-cols-3 gap-3">
+        <div
+          v-if="toplistLoading && toplists.length === 0"
+          class="grid grid-cols-2 xl:grid-cols-4 gap-3"
+        >
+          <div v-for="n in 4" :key="n" class="h-26 rounded-2xl bg-surface-panel/40 animate-pulse" />
+        </div>
+        <div v-else-if="toplists.length > 0" class="grid grid-cols-2 xl:grid-cols-4 gap-3">
           <SCard
-            v-for="(item, index) in continueItems"
-            :key="`${item.track.source}:${item.track.id}`"
+            v-for="item in toplists"
+            :key="item.id"
             radius="xl"
             size="small"
             hoverable
             class="group flex items-center gap-3"
-            @click="player.playNow(item.track)"
+            @click="openToplist(item)"
           >
-            <span
-              class="w-5 shrink-0 text-center text-sm font-semibold tabular-nums text-on-surface-variant/30"
-            >
-              {{ trackNo(index) }}
-            </span>
-            <div class="relative size-12 shrink-0">
-              <SImg :src="item.track.cover" :alt="item.track.title" class="size-12 rounded-lg" />
+            <div class="relative size-18 shrink-0">
+              <SImg :src="item.cover" :alt="item.name" class="size-18 rounded-xl" />
               <div
-                class="absolute inset-0 flex items-center justify-center rounded-lg bg-black/45 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+                class="absolute inset-0 flex items-center justify-center rounded-xl bg-black/35 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
               >
                 <IconLucidePlay class="size-5 text-white" />
               </div>
             </div>
-            <div class="min-w-0 flex-1">
-              <div class="truncate text-sm text-on-surface">{{ item.track.title }}</div>
-              <div class="truncate text-xs text-on-surface-variant/50">
-                {{ artistName(item.track) }}
+            <div class="min-w-0 flex-1 flex flex-col gap-1">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="truncate text-sm font-medium text-on-surface">{{ item.name }}</span>
+              </div>
+              <div v-if="item.previewTracks.length > 0" class="flex flex-col gap-0.5">
+                <div
+                  v-for="(track, idx) in item.previewTracks.slice(0, 3)"
+                  :key="idx"
+                  class="truncate text-xs text-on-surface-variant/65 leading-tight"
+                >
+                  <span class="tabular-nums font-medium text-primary/80 mr-1">{{ idx + 1 }}.</span>
+                  <span>{{ track.title }}</span>
+                  <span v-if="track.artist" class="text-on-surface-variant/45">
+                    - {{ track.artist }}
+                  </span>
+                </div>
+              </div>
+              <div
+                v-else-if="item.updateFrequency"
+                class="truncate text-xs text-on-surface-variant/50"
+              >
+                {{ item.updateFrequency }}
               </div>
             </div>
-            <span class="shrink-0 text-xs tabular-nums text-on-surface-variant/45 lt-xl:hidden">
-              {{ t("home.continue.playCount", { count: item.playCount }, item.playCount) }}
-            </span>
           </SCard>
         </div>
         <div
           v-else
           class="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-on-surface/12 py-10 text-on-surface-variant/40"
         >
-          <IconLucideHeadphones class="size-7" />
-          <span class="text-sm">{{ t("home.continue.empty") }}</span>
+          <IconLucideFlame class="size-7" />
+          <span class="text-sm">{{ t("home.toplist.empty") }}</span>
         </div>
       </section>
       <!-- 推荐歌单 / 专属歌单 -->

@@ -209,12 +209,12 @@ const variantClass = computed(() => {
   <button
     v-ripple="enableRipple"
     :disabled="isDisabled"
-    class="s-button inline-flex items-center gap-1.5 font-sans select-none outline-none cursor-pointer transition-[color,background-color,border-color,opacity] duration-200 disabled:cursor-not-allowed disabled:op-50"
+    class="s-button lg-spring-press inline-flex items-center gap-1.5 font-sans select-none outline-none cursor-pointer disabled:cursor-not-allowed disabled:op-50"
     :class="[
       block && 'w-full',
       strong && 'font-semibold',
       size === 'auto' && !circle ? 'justify-start' : 'justify-center',
-      circle || round ? 'rounded-full' : 'rounded-1.5',
+      circle || round ? 'rounded-full' : 'rounded-xl',
       sizeClass,
       variantClass,
     ]"

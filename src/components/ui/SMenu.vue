@@ -111,12 +111,12 @@ const handleSelect = (item: SMenuItem) => {
         <div
           :ref="(el) => setItemEl(item.key, el)"
           :data-menu-key="item.key"
-          class="relative flex items-center rounded-lg cursor-pointer select-none overflow-hidden whitespace-nowrap transition-[background-color,color,height,padding] duration-250"
+          class="relative flex items-center rounded-xl cursor-pointer select-none overflow-hidden whitespace-nowrap border border-solid transition-[background-color,color,border-color,box-shadow,height,padding] duration-250"
           :class="[
             item.showCover ? sizeClass.coverItem : sizeClass.item,
             modelValue === item.key
-              ? 'bg-primary/10 text-primary'
-              : 'text-on-surface/80 hover:bg-on-surface/5',
+              ? 'bg-primary/12 text-primary border-primary/16'
+              : 'border-transparent text-on-surface/80 hover:bg-on-surface/6 hover:border-transparent',
             item.disabled ? 'opacity-40 pointer-events-none' : '',
           ]"
           @click="handleSelect(item)"

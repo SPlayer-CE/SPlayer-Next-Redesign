@@ -13,6 +13,7 @@ watchEffect(() => {
 </script>
 
 <template>
+  <LiquidGlassDefs />
   <AppBackground />
   <RouterView />
 </template>

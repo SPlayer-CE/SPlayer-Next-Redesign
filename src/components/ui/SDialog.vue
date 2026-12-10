@@ -115,7 +115,7 @@ const setOpen = (val: boolean): void => {
         :style="{ zIndex: activeZIndex }"
         :class="[
           'fixed inset-0 data-[state=open]:animate-overlay-in data-[state=closed]:animate-overlay-out',
-          cover ? 'bg-black/50' : 'bg-black/40',
+          cover ? 'bg-black/28' : 'bg-black/10',
         ]"
       />
       <DialogContent
@@ -124,15 +124,13 @@ const setOpen = (val: boolean): void => {
         :class="[
           'fixed left-1/2 -translate-x-1/2',
           top ? '' : 'top-1/2 -translate-y-1/2',
-          'rounded-xl shadow-xl overflow-hidden',
+          'rounded-2xl overflow-hidden',
           'flex flex-col',
           top
             ? 'data-[state=open]:animate-dialog-in-top data-[state=closed]:animate-dialog-out-top'
             : 'data-[state=open]:animate-dialog-in data-[state=closed]:animate-dialog-out',
           'focus:outline-none',
-          cover
-            ? 'bg-black/55 backdrop-blur-xl backdrop-saturate-160 border border-solid border-white/10 text-cover'
-            : 'bg-surface-alt border border-solid border-outline-variant/30 text-on-surface',
+          cover ? 'glass-cover text-cover' : 'glass-elevated text-on-surface',
         ]"
       >
         <!-- 标题 + 描述 -->

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vLiquidGlow } from "@/directives/liquidGlow";
 import { useStatusStore } from "@/stores/status";
 import { useMediaStore } from "@/stores/media";
 import { useSettingsStore } from "@/stores/settings";
@@ -117,9 +118,9 @@ onBeforeUnmount(() => {
 const sidebarClass = computed(() => {
   const classes: string[] = [];
   if (appearance.layoutMode === "floating") {
-    classes.push("ml-3 mt-3 mb-3 rounded-xl border border-solid border-primary/10");
+    classes.push("ml-3 mt-3 mb-3 rounded-2xl glass-panel");
   } else {
-    classes.push("border-r border-r-solid border-r-primary/10");
+    classes.push("glass-panel border-y-0 border-l-0 border-r border-r-solid border-r-primary/10");
     if (showPlayerBar.value && appearance.layoutMode === "default") classes.push("mb-20");
   }
   return classes.join(" ");
@@ -150,9 +151,9 @@ const playerBarInnerClass = computed(() => {
   const base = isPlayerExpanded.value ? "pointer-events-none" : "pointer-events-auto";
   switch (appearance.layoutMode) {
     case "floating":
-      return `${base} mx-auto max-w-4xl glass-panel rounded-full shadow-xl border border-solid border-primary/10`;
+      return `${base} mx-auto max-w-4xl glass-clear lg-glow-surface rounded-full`;
     default:
-      return `${base} h-20 bg-surface-panel border-t border-t-solid border-t-primary/10`;
+      return `${base} h-20 glass-panel border-x-0 border-b-0`;
   }
 });
 </script>
@@ -160,13 +161,13 @@ const playerBarInnerClass = computed(() => {
 <template>
   <!-- 主界面 -->
   <div
-    class="player-shell h-screen flex overflow-hidden bg-app text-on-surface transition-[transform,opacity] duration-360 ease-[cubic-bezier(0.25,1,0.35,1)] origin-center"
+    class="player-shell relative z-1 h-screen flex overflow-hidden bg-app text-on-surface transition-[transform,opacity] duration-360 ease-[cubic-bezier(0.25,1,0.35,1)] origin-center"
     :style="playerTransitionActive ? { transition: 'none' } : undefined"
     :class="isPlayerExpanded && fullPlayerReady ? 'scale-95 opacity-0 pointer-events-none' : ''"
   >
     <!-- 侧边栏 -->
     <aside
-      class="shrink-0 bg-surface-panel overflow-y-auto z-10 transition-[width,margin] duration-300"
+      class="shrink-0 overflow-y-auto z-10 transition-[width,margin] duration-300"
       :class="[sidebarCollapsed ? 'w-16' : 'w-60', sidebarClass]"
     >
       <SideBar />
@@ -205,7 +206,7 @@ const playerBarInnerClass = computed(() => {
     leave-to-class="translate-y-full"
   >
     <div v-if="showPlayerBar" :class="playerBarWrapperClass">
-      <footer :class="playerBarInnerClass">
+      <footer v-liquid-glow="appearance.layoutMode === 'floating'" :class="playerBarInnerClass">
         <PlayerBar />
       </footer>
     </div>

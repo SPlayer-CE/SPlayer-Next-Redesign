@@ -176,7 +176,7 @@ const onClear = (): void => {
       >
         <div
           v-if="isDragging && dragLabelData"
-          class="fixed z-9999 pointer-events-none max-w-60 truncate px-4 py-2 rounded-full text-sm font-medium shadow-lg bg-surface-bright text-on-surface"
+          class="fixed z-9999 pointer-events-none max-w-60 truncate px-4 py-2 rounded-full text-sm font-medium glass-elevated text-on-surface"
           :style="{
             top: `${dragLabelPosition.top + 12}px`,
             left: `${dragLabelPosition.left + 12}px`,

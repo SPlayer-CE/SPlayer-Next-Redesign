@@ -120,6 +120,7 @@ const onMenuSelect = async (key: string): Promise<void> => {
       :model-value="modelValue"
       :placeholder="placeholder"
       size="large"
+      round
       clearable
       @update:model-value="emit('update:modelValue', $event)"
       @contextmenu="onContextMenu"

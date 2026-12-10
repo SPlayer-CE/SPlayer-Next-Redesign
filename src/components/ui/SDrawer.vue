@@ -53,9 +53,7 @@ const setOpen = (val: boolean): void => {
 const contentClass = computed(() => {
   const base = [
     "fixed top-0 bottom-0 flex flex-col focus:outline-none",
-    props.cover
-      ? "bg-transparent text-cover shadow-none"
-      : "bg-surface-bright text-on-surface shadow-xl",
+    props.cover ? "bg-transparent text-cover shadow-none" : "glass-elevated text-on-surface",
   ];
 
   if (props.side === "left") {
@@ -89,7 +87,7 @@ const contentClass = computed(() => {
         :class="[
           'fixed inset-0',
           'data-[state=open]:animate-overlay-in data-[state=closed]:animate-overlay-out',
-          cover ? 'bg-black/30 backdrop-blur-xl' : 'bg-black/40',
+          cover ? 'bg-black/22' : 'bg-black/10',
         ]"
       />
 

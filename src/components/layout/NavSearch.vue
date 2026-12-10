@@ -32,10 +32,18 @@ const trimmedQuery = computed(() => searchQuery.value.trim());
 const isCommand = computed(() => trimmedQuery.value.startsWith("/"));
 const commandKeyword = computed(() => trimmedQuery.value.slice(1).trim().toLowerCase());
 const { sections: commandSections } = useSearchCommands(commandKeyword, isCommand, close);
-const { resultSections, playedSections, loadPlayedTracks, openResource } = useSearchResults(
-  trimmedQuery,
-  close,
-);
+const {
+  resultSections,
+  toplists,
+  activeToplistId,
+  activeToplist,
+  toplistLoading,
+  toplistSections,
+  loadToplists,
+  selectToplist,
+  openActiveToplist,
+  openResource,
+} = useSearchResults(trimmedQuery, close);
 
 /** 音乐链接检测 */
 const parsedLink = computed(() => parseMusicLink(trimmedQuery.value));
@@ -104,14 +112,14 @@ const quickSection = computed<SearchCommandSection>(() => {
   };
 });
 
-/** 列表分组：命令模式为命令，有输入为快捷跳转与搜索结果，否则为播放记录 */
+/** 列表分组：命令模式为命令，有输入为快捷跳转与搜索结果，否则为 NCM 歌曲榜单 */
 const listSections = computed<SearchCommandSection[]>(() => {
   if (isCommand.value) return commandSections.value;
   if (trimmedQuery.value) return [quickSection.value, ...resultSections.value];
-  return playedSections.value;
+  return toplistSections.value;
 });
 
-/** 占位：命令模式无结果，或默认视图没有播放记录时展示 */
+/** 占位：命令模式无结果，或默认视图无榜单且未加载时展示 */
 const placeholder = computed(() => {
   if (isCommand.value) {
     if (commandSections.value.length > 0) return null;
@@ -120,7 +128,7 @@ const placeholder = computed(() => {
       text: commandKeyword.value ? t("common.noData") : t("nav.searchCommandTip"),
     };
   }
-  if (trimmedQuery.value || playedSections.value.length > 0) return null;
+  if (trimmedQuery.value || toplists.value.length > 0 || toplistLoading.value) return null;
   return { icon: IconLucideSearch, text: t("nav.searchCommandHint") };
 });
 
@@ -213,7 +221,7 @@ watch(trimmedQuery, (kw, prev) => {
 watch(dialogOpen, (open) => {
   if (open) {
     searchQuery.value = "";
-    loadPlayedTracks();
+    void loadToplists();
   } else {
     // 关闭复位：下次开弹仍是 auto 起手
     bodyHeight.value = null;
@@ -303,23 +311,84 @@ watch(dialogOpen, (open) => {
               </STag>
             </div>
           </div>
-          <!-- 快捷跳转与搜索结果 / 命令 / 播放记录 -->
+          <!-- NCM 多榜单切换胶囊 -->
+          <div
+            v-if="!trimmedQuery && !isCommand && toplists.length > 0"
+            class="flex flex-col gap-2"
+          >
+            <div class="px-2 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 text-sm font-medium text-primary">
+                <IconLucideFlame class="size-4" />
+                <span>{{ t("nav.searchSection.ncmToplist") }}</span>
+                <span
+                  v-if="activeToplist?.updateFrequency"
+                  class="text-xs font-normal text-on-surface-variant/60"
+                >
+                  · {{ activeToplist.updateFrequency }}
+                </span>
+              </div>
+              <SButton
+                v-if="activeToplist"
+                variant="ghost"
+                size="tiny"
+                round
+                @click="openActiveToplist"
+              >
+                <span>{{ t("nav.searchSection.openToplist") }}</span>
+                <IconLucideArrowRight class="size-3.5" />
+              </SButton>
+            </div>
+            <div class="flex flex-wrap gap-1.5 px-1">
+              <button
+                v-for="item in toplists"
+                :key="item.id"
+                type="button"
+                class="lg-spring-press inline-flex items-center gap-1.5 h-7.5 pl-1 pr-2.5 rounded-full border border-solid text-xs cursor-pointer transition-[background-color,border-color,color,box-shadow] duration-200"
+                :class="
+                  item.id === activeToplistId
+                    ? 'bg-primary/15 text-primary border-primary/30 shadow-[inset_0_1px_0_rgb(255_255_255/0.35)] font-medium'
+                    : 'bg-on-surface/4 text-on-surface/80 border-on-surface/10 hover:bg-on-surface/8 hover:border-on-surface/20'
+                "
+                @click="selectToplist(item.id)"
+              >
+                <SImg :src="item.cover" :alt="item.name" class="size-5 rounded-full shrink-0" />
+                <span class="truncate max-w-28">{{ item.name }}</span>
+              </button>
+            </div>
+          </div>
+          <!-- 快捷跳转与搜索结果 / 命令 / NCM 榜单曲目 -->
+          <div
+            v-if="!trimmedQuery && !isCommand && toplistLoading && toplistSections.length === 0"
+            class="flex flex-col gap-1.5 px-2"
+          >
+            <div v-for="n in 5" :key="n" class="h-10 rounded-xl bg-on-surface/5 animate-pulse" />
+          </div>
           <div v-for="sec in listSections" :key="sec.kind" class="flex flex-col gap-1.5">
-            <div class="px-2 flex items-center gap-1.5 text-sm font-medium text-primary">
+            <div
+              v-if="sec.kind !== 'ncm-toplist'"
+              class="px-2 flex items-center gap-1.5 text-sm font-medium text-primary"
+            >
               <component :is="sec.icon" class="size-4" />
               <span>{{ sec.label }}</span>
             </div>
             <div
-              v-for="entry in sec.items"
+              v-for="(entry, idx) in sec.items"
               :key="entry.id"
-              class="min-w-0 flex items-center gap-2.5 px-2 py-1.5 rounded-lg cursor-pointer hover:bg-on-surface/5 transition-colors duration-200"
+              class="min-w-0 flex items-center gap-2.5 px-2 py-1.5 rounded-xl cursor-pointer hover:bg-on-surface/5 transition-colors duration-200"
               :class="{ 'bg-on-surface/5': isActive(entry.id) }"
               :data-search-id="entry.id"
               @click="entry.action"
             >
+              <span
+                v-if="sec.kind === 'ncm-toplist'"
+                class="w-5 text-center text-xs font-semibold tabular-nums shrink-0"
+                :class="idx < 3 ? 'text-primary' : 'text-on-surface-variant/60'"
+              >
+                {{ idx + 1 }}
+              </span>
               <component
                 :is="entry.icon"
-                v-if="entry.icon"
+                v-else-if="entry.icon"
                 class="size-4 shrink-0 text-on-surface-variant"
               />
               <div class="flex-1 min-w-0 flex flex-col leading-tight">

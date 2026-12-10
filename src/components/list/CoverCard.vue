@@ -35,8 +35,12 @@ const actualFallback = computed(() => (props.type === "artist" ? artistFallback 
 
 <template>
   <div
-    class="cursor-pointer group rounded-xl transition-colors duration-300"
-    :class="type !== 'artist' ? 'hover:bg-primary/10' : ''"
+    class="cursor-pointer group rounded-2xl p-1 -m-1 border border-solid border-transparent transition-[background-color,border-color,box-shadow,transform] duration-260 ease-[var(--lg-spring)]"
+    :class="
+      type !== 'artist'
+        ? 'hover:bg-surface-panel/60 hover:backdrop-blur-md hover:border-white/25 dark:hover:border-white/10 hover:shadow-[0_10px_28px_-8px_rgb(0_0_0/0.14),inset_0_1px_0_rgb(255_255_255/0.35)]'
+        : ''
+    "
     @click="handleClick"
   >
     <!-- 封面 -->
@@ -52,11 +56,11 @@ const actualFallback = computed(() => (props.type === "artist" ? artistFallback 
       <!-- 播放按钮 -->
       <div
         data-cover-action
-        class="absolute size-9 flex items-center justify-center rounded-full opacity-0 transition-[opacity,transform] duration-300 group-hover:opacity-100"
+        class="lg-spring-press absolute size-10 flex items-center justify-center rounded-full opacity-0 backdrop-blur-xl backdrop-saturate-180 border border-solid border-white/50 shadow-[0_8px_20px_rgb(0_0_0/0.25),inset_0_1px_1px_rgb(255_255_255/0.7)] transition-[opacity,transform] duration-300 ease-[var(--lg-spring)] group-hover:opacity-100"
         :class="
           type === 'artist'
-            ? 'inset-0 m-auto'
-            : 'right-2 bottom-2 bg-white/50 translate-y-1.5 group-hover:translate-y-0'
+            ? 'inset-0 m-auto bg-black/35'
+            : 'right-2.5 bottom-2.5 bg-white/35 translate-y-2 group-hover:translate-y-0 hover:scale-108'
         "
       >
         <IconLucidePlay v-if="type !== 'artist'" class="size-4.5 text-white" />

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { vLiquidGlow } from "@/directives/liquidGlow";
+
 export interface SCardProps {
   /** 卡片标题 */
   title?: string;
@@ -28,9 +30,18 @@ withDefaults(defineProps<SCardProps>(), {
 
 /** 变体到背景 / 边框样式的映射 */
 const variantClass: Record<NonNullable<SCardProps["variant"]>, { bg: string; border: string }> = {
-  default: { bg: "bg-surface-panel", border: "border-primary/20" },
-  primary: { bg: "bg-primary/5", border: "border-primary/25" },
-  settings: { bg: "bg-surface-panel dark:bg-on-surface/5", border: "border-primary/20" },
+  default: {
+    bg: "bg-surface-panel/52 backdrop-blur-lg backdrop-saturate-150 shadow-[0_6px_20px_-6px_rgb(0_0_0/0.12)]",
+    border: "border-on-surface/8 dark:border-white/8",
+  },
+  primary: {
+    bg: "bg-primary/8 backdrop-blur-lg backdrop-saturate-150 shadow-[0_6px_20px_-6px_rgb(var(--s-primary)/0.14)]",
+    border: "border-primary/18",
+  },
+  settings: {
+    bg: "bg-surface-panel/46 dark:bg-on-surface/5 backdrop-blur-lg backdrop-saturate-150",
+    border: "border-on-surface/8 dark:border-white/8",
+  },
 };
 
 const sizePadding: Record<NonNullable<SCardProps["size"]>, string> = {
@@ -40,9 +51,9 @@ const sizePadding: Record<NonNullable<SCardProps["size"]>, string> = {
 };
 
 const radiusClass: Record<NonNullable<SCardProps["radius"]>, string> = {
-  md: "rounded-md",
-  lg: "rounded-lg",
-  xl: "rounded-xl",
+  md: "rounded-xl",
+  lg: "rounded-2xl",
+  xl: "rounded-3xl",
 };
 
 const slots = useSlots();
@@ -52,15 +63,19 @@ const structured = computed(() => !!slots.header || !!slots["header-extra"] || !
 
 <template>
   <div
-    class="transition-[background-color,border-color,box-shadow] duration-200"
+    v-liquid-glow="hoverable"
+    class="transition-[background-color,border-color,box-shadow,transform] duration-240 ease-[var(--lg-spring)]"
     :class="[
       variantClass[variant].bg,
       radiusClass[radius],
       bordered && [
         'border border-solid',
-        selected ? 'border-primary' : variantClass[variant].border,
+        selected
+          ? 'border-primary shadow-[0_0_0_1px_rgb(var(--s-primary)/0.35)]'
+          : variantClass[variant].border,
       ],
-      hoverable && 'cursor-pointer hover:shadow-md',
+      hoverable &&
+        'lg-glow-surface cursor-pointer hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0',
       !structured && !title && !flush && sizePadding[size],
     ]"
   >

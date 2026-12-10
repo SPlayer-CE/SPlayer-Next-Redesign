@@ -18,7 +18,7 @@
     "finish": "Finish",
     "footer": "You can adjust anything skipped here anytime in Settings",
     "welcome": {
-      "title": "Welcome to SPlayer-Next",
+      "title": "Welcome to SPlayer Next Redesign",
       "subtitle": "A modern desktop music player — a few quick steps and you're ready",
       "start": "Get Started",
       "features": {
@@ -49,7 +49,7 @@
     },
     "library": {
       "title": "Local Music Library",
-      "subtitle": "Add folders to scan and SPlayer-Next will index them automatically. You can add more later."
+      "subtitle": "Add folders to scan and SPlayer Next Redesign will index them automatically. You can add more later."
     },
     "streaming": {
       "title": "Streaming Servers",
@@ -71,7 +71,7 @@
     },
     "hotkeys": {
       "title": "Keyboard Shortcuts",
-      "subtitle": "SPlayer-Next ships with complete playback shortcuts you can use whenever you need them.",
+      "subtitle": "SPlayer Next Redesign ships with complete playback shortcuts you can use whenever you need them.",
       "tips": {
         "global": {
           "title": "Global shortcuts",
@@ -214,6 +214,8 @@
     "searchSection": {
       "quick": "Quick",
       "history": "Recent searches",
+      "ncmToplist": "NCM Charts",
+      "openToplist": "Full Chart",
       "pages": "Pages",
       "actions": "Actions"
     },
@@ -327,6 +329,11 @@
         "title": "Personal FM",
         "desc": "Endless recommendations"
       }
+    },
+    "toplist": {
+      "title": "NCM Charts",
+      "subtitle": "Trending official NCM music charts",
+      "empty": "No charts available"
     },
     "continue": {
       "repeatTitle": "On Repeat",

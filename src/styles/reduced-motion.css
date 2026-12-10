@@ -92,11 +92,12 @@ html[data-reduced-motion] {
     display: none;
   }
 
-  :is(.glass-panel, [class*="backdrop-blur-"]) {
+  :is(.glass-panel, .lg-glass-regular, .lg-glass-elevated, [class*="backdrop-blur-"]) {
     backdrop-filter: none;
   }
 
-  footer.glass-panel {
+  footer.glass-panel,
+  footer.glass-clear {
     background-color: rgb(var(--s-surface-panel) / 0.92);
   }
 

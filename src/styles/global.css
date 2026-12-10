@@ -2,6 +2,7 @@
 @import "./markdown.css";
 @import "./reduced-motion.css";
 @import "./view-transitions.css";
+@import "./liquid-glass.css";
 
 * {
   margin: 0;
@@ -41,7 +42,9 @@ html[data-appearance-style="image"] {
 }
 
 html,
-body {
+body,
+html.light body,
+html.dark body {
   background-color: var(--s-app-bg);
   color: rgb(var(--s-on-surface));
   font-family: var(--user-font, var(--app-font));
@@ -54,9 +57,9 @@ body,
   overflow: hidden;
 }
 
-/* 主区域容器 */
+/* 主区域容器（底色由 html/body 承担，避免遮挡 AppBackground 环境光晕） */
 .bg-app {
-  background-color: var(--s-app-bg);
+  background-color: transparent;
 }
 
 /* image 风格 */
