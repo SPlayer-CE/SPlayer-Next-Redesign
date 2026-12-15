@@ -281,6 +281,13 @@ const appearanceCategory: SettingCategory = {
             { value: "fullLyric", labelKey: "settings.playerLayout.fullLyric" },
             { value: "apple", labelKey: "settings.playerLayout.apple" },
             { value: "spam", labelKey: "settings.playerLayout.spam" },
+            { value: "foliaStage", labelKey: "settings.playerLayout.foliaStage" },
+            { value: "foliaCinema", labelKey: "settings.playerLayout.foliaCinema" },
+            { value: "foliaVinyl", labelKey: "settings.playerLayout.foliaVinyl" },
+            { value: "foliaPartita", labelKey: "settings.playerLayout.foliaPartita" },
+            { value: "foliaPendolo", labelKey: "settings.playerLayout.foliaPendolo" },
+            { value: "foliaNebbia", labelKey: "settings.playerLayout.foliaNebbia" },
+            { value: "foliaDiorama", labelKey: "settings.playerLayout.foliaDiorama" },
           ],
           defaultValue: "classic",
           // 封面占比与自动居中只作用于经典布局

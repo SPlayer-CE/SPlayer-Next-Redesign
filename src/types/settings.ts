@@ -15,7 +15,19 @@ export type PlayerBgType = "blur" | "solid" | "animation";
 /** 流体背景渲染引擎 */
 export type PlayerBgRenderer = "mesh" | "isolation" | "titanium";
 /** 全屏播放器布局 */
-export type PlayerLayout = "classic" | "fullCover" | "fullLyric" | "apple" | "spam";
+export type PlayerLayout =
+  | "classic"
+  | "fullCover"
+  | "fullLyric"
+  | "apple"
+  | "spam"
+  | "foliaStage"
+  | "foliaCinema"
+  | "foliaVinyl"
+  | "foliaPartita"
+  | "foliaPendolo"
+  | "foliaNebbia"
+  | "foliaDiorama";
 
 /** 界面视觉风格 */
 export type UiStyle = "liquid-glass" | "classic";

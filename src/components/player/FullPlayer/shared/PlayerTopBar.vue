@@ -13,6 +13,13 @@ const LAYOUT_OPTIONS: { value: PlayerLayout; labelKey: string }[] = [
   { value: "fullLyric", labelKey: "settings.playerLayout.fullLyric" },
   { value: "apple", labelKey: "settings.playerLayout.apple" },
   { value: "spam", labelKey: "settings.playerLayout.spam" },
+  { value: "foliaStage", labelKey: "settings.playerLayout.foliaStage" },
+  { value: "foliaCinema", labelKey: "settings.playerLayout.foliaCinema" },
+  { value: "foliaVinyl", labelKey: "settings.playerLayout.foliaVinyl" },
+  { value: "foliaPartita", labelKey: "settings.playerLayout.foliaPartita" },
+  { value: "foliaPendolo", labelKey: "settings.playerLayout.foliaPendolo" },
+  { value: "foliaNebbia", labelKey: "settings.playerLayout.foliaNebbia" },
+  { value: "foliaDiorama", labelKey: "settings.playerLayout.foliaDiorama" },
 ];
 
 const { t } = useI18n();
@@ -92,7 +99,7 @@ const selectLayout = (layout: PlayerLayout): void => {
           <div
             role="radiogroup"
             :aria-label="t('settings.playerLayout.label')"
-            class="grid grid-cols-2 gap-2"
+            class="grid grid-cols-2 sm:grid-cols-4 gap-2"
           >
             <div
               v-for="option in LAYOUT_OPTIONS"
@@ -112,7 +119,7 @@ const selectLayout = (layout: PlayerLayout): void => {
             >
               <!-- 布局示意 -->
               <div
-                class="relative w-28 aspect-[16/10] rounded-lg overflow-hidden bg-cover/8 border border-solid"
+                class="relative w-24 aspect-[16/10] rounded-lg overflow-hidden bg-cover/8 border border-solid"
                 :class="
                   settings.player.layout === option.value ? 'border-cover/60' : 'border-cover/15'
                 "
@@ -133,7 +140,53 @@ const selectLayout = (layout: PlayerLayout): void => {
                   <span class="h-0.5 w-full rounded-full bg-cover/30" />
                   <span class="h-0.5 w-[60%] self-center rounded-full bg-cover/30" />
                 </span>
+                <template v-else-if="option.value === 'foliaStage'">
+                  <span class="absolute left-[8%] top-[14%] size-3 rounded-sm bg-cover/45" />
+                  <span class="absolute inset-x-[20%] top-[28%] flex flex-col items-center gap-1">
+                    <span class="h-1 w-[75%] rounded-full bg-cover/35" />
+                    <span class="h-1 w-full rounded-full bg-cover/75" />
+                    <span class="h-1 w-[65%] rounded-full bg-cover/35" />
+                  </span>
+                  <span
+                    class="absolute bottom-[10%] left-1/2 -translate-x-1/2 h-1.5 w-[44%] rounded-full bg-cover/55"
+                  />
+                </template>
+                <template v-else-if="option.value === 'foliaCinema'">
+                  <span class="absolute inset-x-0 top-0 h-[16%] bg-black/45" />
+                  <span
+                    class="absolute inset-x-[10%] top-[22%] bottom-[22%] rounded-sm bg-cover/18 flex flex-col items-center justify-center gap-1"
+                  >
+                    <span class="h-1 w-[70%] rounded-full bg-cover/75" />
+                    <span class="h-0.5 w-[48%] rounded-full bg-cover/40" />
+                  </span>
+                  <span class="absolute inset-x-0 bottom-0 h-[16%] bg-black/45" />
+                </template>
                 <span
+                  v-else-if="option.value === 'foliaVinyl'"
+                  class="absolute left-[12%] top-1/2 -translate-y-1/2 w-[32%] aspect-square rounded-full border-2 border-cover/45 bg-cover/20 flex items-center justify-center"
+                >
+                  <span class="size-2 rounded-full bg-cover/70" />
+                </span>
+                <span
+                  v-else-if="option.value === 'foliaPartita'"
+                  class="absolute left-[10%] top-[20%] w-[30%] aspect-square rounded-lg bg-cover/40 shadow-sm translate-y-0.5"
+                />
+                <span
+                  v-else-if="option.value === 'foliaPendolo'"
+                  class="absolute left-[12%] top-1/2 -translate-y-1/2 w-[32%] aspect-square rounded-full border-2 border-dashed border-cover/60 flex items-center justify-center"
+                >
+                  <span class="w-[65%] aspect-square rounded-full bg-cover/45" />
+                </span>
+                <span
+                  v-else-if="option.value === 'foliaNebbia'"
+                  class="absolute inset-y-[16%] left-[10%] w-[34%] rounded-lg bg-cover/20 border border-cover/30 backdrop-blur-xs"
+                />
+                <span
+                  v-else-if="option.value === 'foliaDiorama'"
+                  class="absolute left-[13%] top-1/2 -translate-y-1/2 w-[28%] aspect-square rounded-md bg-cover/50 -rotate-6 shadow-md"
+                />
+                <span
+                  v-if="!['foliaStage', 'foliaCinema'].includes(option.value)"
                   class="absolute right-[10%] top-1/2 -translate-y-1/2 flex flex-col gap-1"
                   :class="option.value === 'fullLyric' ? 'left-[10%]' : 'w-[36%]'"
                 >

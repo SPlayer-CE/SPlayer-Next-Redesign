@@ -11,6 +11,13 @@ import FullCoverLayout from "./layouts/standard/FullCoverLayout.vue";
 import FullLyricLayout from "./layouts/standard/FullLyricLayout.vue";
 import AppleLayout from "./layouts/apple/AppleLayout.vue";
 import SpamLayout from "./layouts/spam/SpamLayout.vue";
+import FoliaStageLayout from "./layouts/folia/FoliaStageLayout.vue";
+import FoliaCinemaLayout from "./layouts/folia/FoliaCinemaLayout.vue";
+import FoliaVinylLayout from "./layouts/folia/FoliaVinylLayout.vue";
+import FoliaPartitaLayout from "./layouts/folia/FoliaPartitaLayout.vue";
+import FoliaPendoloLayout from "./layouts/folia/FoliaPendoloLayout.vue";
+import FoliaNebbiaLayout from "./layouts/folia/FoliaNebbiaLayout.vue";
+import FoliaDioramaLayout from "./layouts/folia/FoliaDioramaLayout.vue";
 
 /** 布局设置与布局组件的对应关系 */
 const LAYOUTS: Record<PlayerLayout, Component> = {
@@ -19,6 +26,13 @@ const LAYOUTS: Record<PlayerLayout, Component> = {
   fullLyric: FullLyricLayout,
   apple: AppleLayout,
   spam: SpamLayout,
+  foliaStage: FoliaStageLayout,
+  foliaCinema: FoliaCinemaLayout,
+  foliaVinyl: FoliaVinylLayout,
+  foliaPartita: FoliaPartitaLayout,
+  foliaPendolo: FoliaPendoloLayout,
+  foliaNebbia: FoliaNebbiaLayout,
+  foliaDiorama: FoliaDioramaLayout,
 };
 
 const status = useStatusStore();

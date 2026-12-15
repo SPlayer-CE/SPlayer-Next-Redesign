@@ -1806,7 +1806,14 @@
       "fullCover": "Fullscreen Cover",
       "fullLyric": "Fullscreen Lyrics",
       "apple": "AM Style",
-      "spam": "SPAM Style"
+      "spam": "SPAM Style",
+      "foliaStage": "Folia Stage",
+      "foliaCinema": "Folia Cinema",
+      "foliaVinyl": "Folia Vinyl",
+      "foliaPartita": "Folia Partita",
+      "foliaPendolo": "Folia Pendolo",
+      "foliaNebbia": "Folia Nebbia",
+      "foliaDiorama": "Folia Diorama"
     },
     "coverLyricRatio": {
       "label": "Cover/Lyrics Ratio",

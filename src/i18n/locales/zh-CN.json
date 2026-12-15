@@ -1806,7 +1806,14 @@
       "fullCover": "全屏封面",
       "fullLyric": "全屏歌词",
       "apple": "AM 风格",
-      "spam": "SPAM 风格"
+      "spam": "SPAM 风格",
+      "foliaStage": "舞台沉浸",
+      "foliaCinema": "影厅荧幕",
+      "foliaVinyl": "黑胶唱盘",
+      "foliaPartita": "云阶卡景",
+      "foliaPendolo": "时计光阴",
+      "foliaNebbia": "雾笺雨窗",
+      "foliaDiorama": "镜台透视"
     },
     "coverLyricRatio": {
       "label": "封面/歌词占比",
