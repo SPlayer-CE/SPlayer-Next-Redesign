@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { vRipple } from "@/directives/ripple";
+import { vLiquidGlow } from "@/directives/liquidGlow";
 
 export interface SButtonProps {
   /** 按钮类型 */
@@ -37,6 +38,9 @@ const props = withDefaults(defineProps<SButtonProps>(), {
 const isDisabled = computed(() => props.disabled || props.loading);
 
 const enableRipple = computed(() => props.ripple && !props.disabled && !props.loading);
+
+const enableGlass = computed(() => props.variant !== "text");
+const isGhostGlass = computed(() => props.variant === "ghost");
 
 /** 预设尺寸名称 */
 type SizePreset = "tiny" | "small" | "medium" | "large";
@@ -208,6 +212,7 @@ const variantClass = computed(() => {
 <template>
   <button
     v-ripple="enableRipple"
+    v-liquid-glow="enableGlass && !isDisabled"
     :disabled="isDisabled"
     class="s-button lg-spring-press inline-flex items-center gap-1.5 font-sans select-none outline-none cursor-pointer disabled:cursor-not-allowed disabled:op-50"
     :class="[
@@ -215,6 +220,8 @@ const variantClass = computed(() => {
       strong && 'font-semibold',
       size === 'auto' && !circle ? 'justify-start' : 'justify-center',
       circle || round ? 'rounded-full' : 'rounded-xl',
+      enableGlass && 'lg-glow-surface',
+      enableGlass && (isGhostGlass ? 'lg-button-ghost-glass' : 'lg-button-glass'),
       sizeClass,
       variantClass,
     ]"

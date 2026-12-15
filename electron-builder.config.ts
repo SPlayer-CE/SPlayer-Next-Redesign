@@ -220,8 +220,8 @@ const config: Configuration = {
   },
   publish: {
     provider: "github",
-    owner: "SPlayer-Dev",
-    repo: "SPlayer-Next",
+    owner: "SPlayer-CE",
+    repo: "SPlayer-Next-Redesign",
     channel: updateChannel,
   },
 };

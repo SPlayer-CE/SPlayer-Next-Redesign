@@ -330,10 +330,10 @@ const onPointerUp = (): void => {
         />
       </div>
       <div
-        class="s-slider-thumb absolute rounded-full border border-solid border-white/60 shadow-[0_2px_8px_rgb(0_0_0/0.25),inset_0_1px_1px_rgb(255_255_255/0.7)] transition-[transform,opacity] duration-180 ease-[var(--lg-spring)] hover:scale-115"
+        class="s-slider-thumb lg-slider-thumb absolute rounded-full transition-[transform,opacity,background-color,box-shadow] duration-260 ease-[var(--lg-spring)] hover:scale-115"
         :class="[
           thumbVisible ? 'scale-100 opacity-100' : 'scale-0 opacity-0',
-          cover ? 'bg-cover/100' : 'bg-primary',
+          isDragging ? 'lg-slider-thumb--lens lg-slider-thumb--lens-h' : 'lg-slider-thumb--rest',
         ]"
         :style="{
           width: `${thumbSize}px`,
@@ -390,10 +390,10 @@ const onPointerUp = (): void => {
         />
       </div>
       <div
-        class="s-slider-thumb absolute rounded-full border border-solid border-white/60 shadow-[0_2px_8px_rgb(0_0_0/0.25),inset_0_1px_1px_rgb(255_255_255/0.7)] transition-[transform,opacity] duration-180 ease-[var(--lg-spring)] hover:scale-115"
+        class="s-slider-thumb lg-slider-thumb absolute rounded-full transition-[transform,opacity,background-color,box-shadow] duration-260 ease-[var(--lg-spring)] hover:scale-115"
         :class="[
           thumbVisible ? 'scale-100 opacity-100' : 'scale-0 opacity-0',
-          cover ? 'bg-cover/100' : 'bg-primary',
+          isDragging ? 'lg-slider-thumb--lens lg-slider-thumb--lens-v' : 'lg-slider-thumb--rest',
         ]"
         :style="{
           width: `${thumbSize}px`,
@@ -509,6 +509,47 @@ const onPointerUp = (): void => {
   to {
     filter: drop-shadow(0 0 4px rgb(var(--s-slider-glow-color) / calc(0.95 * var(--s-slider-glow))))
       drop-shadow(0 0 12px rgb(var(--s-slider-glow-color) / calc(0.5 * var(--s-slider-glow))));
+  }
+}
+
+.lg-slider-thumb--rest {
+  background: #ffffff;
+  border: 0.5px solid rgb(0 0 0 / 0.08);
+  box-shadow:
+    0 2px 8px rgb(0 0 0 / 0.22),
+    inset 0 1px 0.5px rgb(255 255 255 / 0.95);
+}
+
+/* 按住拖拽时膨胀为透明液态玻璃放大透镜 */
+.lg-slider-thumb--lens {
+  background: radial-gradient(
+    ellipse at 35% 28%,
+    rgb(255 255 255 / 0.52) 0%,
+    rgb(255 255 255 / 0.12) 68%,
+    rgb(255 255 255 / 0.28) 100%
+  );
+  border: none;
+  backdrop-filter: url(#lg-lens-refract) blur(1px) saturate(215%) brightness(1.08);
+  -webkit-backdrop-filter: url(#lg-lens-refract) blur(1px) saturate(215%) brightness(1.08);
+  box-shadow:
+    0 6px 18px rgb(0 0 0 / 0.25),
+    inset 0 0 0 0.8px rgb(255 255 255 / 0.65),
+    inset 0 1.5px 2px rgb(255 255 255 / 0.78),
+    inset 0 -1.5px 3px rgb(0 0 0 / 0.16);
+}
+
+.lg-slider-thumb--lens-h {
+  transform: scale(1.9, 1.38);
+}
+
+.lg-slider-thumb--lens-v {
+  transform: scale(1.38, 1.9);
+}
+
+@supports not (backdrop-filter: url(#lg-lens-refract)) {
+  .lg-slider-thumb--lens {
+    backdrop-filter: blur(1.5px) saturate(215%) brightness(1.08);
+    -webkit-backdrop-filter: blur(1.5px) saturate(215%) brightness(1.08);
   }
 }
 </style>

@@ -72,31 +72,33 @@ const handleChange = (val: string): void => {
         :collision-padding="12"
         :style="{ minWidth: `${minWidth}px`, zIndex }"
         :class="[
-          'rounded-xl text-sm data-[state=open]:animate-popover-in data-[state=closed]:animate-popover-out',
+          'rounded-3xl p-1.5 text-sm data-[state=open]:animate-popover-in data-[state=closed]:animate-popover-out',
           cover ? 'glass-cover' : 'glass-elevated',
         ]"
       >
         <slot name="header" />
-        <SelectViewport class="p-1 max-h-60">
+        <SelectViewport class="max-h-64 rounded-[18px]">
           <SelectItem
             v-for="opt in options"
             :key="String(opt.value)"
             :value="String(opt.value)"
             :title="opt.label"
             :class="[
-              'relative flex items-center h-8 px-2.5 pr-7 rounded-md cursor-pointer outline-none focus-visible:outline-none transition-colors duration-200',
-              cover ? 'data-[highlighted]:bg-white/10' : 'data-[highlighted]:bg-on-surface/8',
+              'relative flex items-center h-9 px-3.5 pr-8 rounded-2xl font-medium cursor-pointer outline-none select-none focus-visible:outline-none transition-[background-color,box-shadow,color,transform] duration-150 active:scale-[0.98]',
+              cover
+                ? 'data-[highlighted]:bg-white/12 data-[highlighted]:shadow-[inset_0_0.5px_0_0_rgb(255_255_255/0.22)]'
+                : 'data-[highlighted]:bg-on-surface/10 data-[highlighted]:shadow-[inset_0_0.5px_0_0_var(--lg-specular-top)]',
               opt.value === modelValue
                 ? cover
-                  ? 'text-cover'
-                  : 'text-primary'
+                  ? 'text-cover font-semibold'
+                  : 'text-primary font-semibold'
                 : cover
-                  ? 'text-cover/80'
+                  ? 'text-cover/85'
                   : 'text-on-surface',
             ]"
           >
             <SelectItemText class="flex-1 truncate">{{ opt.label }}</SelectItemText>
-            <SelectItemIndicator class="absolute right-2">
+            <SelectItemIndicator class="absolute right-2.5">
               <IconLucideCheck class="size-3.5" :class="cover ? 'text-cover' : 'text-primary'" />
             </SelectItemIndicator>
           </SelectItem>

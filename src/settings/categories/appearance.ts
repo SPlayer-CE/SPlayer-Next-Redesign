@@ -36,7 +36,7 @@ const appearanceCategory: SettingCategory = {
             { value: "cover", labelKey: "settings.themeSource.cover" },
             { value: "solid", labelKey: "settings.themeSource.solid" },
           ],
-          defaultValue: "default",
+          defaultValue: "floating",
           childrenCondition: () => useThemeStore().source === "custom",
           hideChildren: true,
           children: [
@@ -136,7 +136,7 @@ const appearanceCategory: SettingCategory = {
             { value: "sidebar-full", labelKey: "settings.layoutMode.sidebarFull" },
             { value: "floating", labelKey: "settings.layoutMode.floating" },
           ],
-          defaultValue: "default",
+          defaultValue: "floating",
         },
         {
           key: "songListStyle",
@@ -198,7 +198,7 @@ const appearanceCategory: SettingCategory = {
           key: "seamlessTransition",
           type: "switch",
           binding: { store: "settings", path: "appearance.seamlessTransition" },
-          defaultValue: false,
+          defaultValue: true,
         },
       ],
     },
@@ -316,7 +316,7 @@ const appearanceCategory: SettingCategory = {
             { value: "am", labelKey: "settings.motionCover.am" },
             { value: "amFirst", labelKey: "settings.motionCover.amFirst" },
           ],
-          defaultValue: "off",
+          defaultValue: "amFirst",
           tag: { text: "Beta" },
         },
         {

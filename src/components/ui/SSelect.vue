@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { StyleValue } from "vue";
+import { vLiquidGlow } from "@/directives/liquidGlow";
 import { usePopupZIndex } from "@/composables/useZIndex";
 
 export interface SSelectOption {
@@ -62,15 +63,16 @@ const handleChange = (val: string) => {
     @update:open="onOpenChange"
   >
     <SelectTrigger
-      class="group flex w-full items-center justify-between gap-2 h-8.5 px-3 text-sm text-on-surface bg-field border border-solid border-on-surface/20 cursor-pointer outline-none focus-visible:outline-none transition-[border-color,box-shadow,opacity] duration-250 hover:border-on-surface/50 data-[state=open]:border-primary data-[state=open]:ring-2 data-[state=open]:ring-primary/25 disabled:opacity-50 disabled:cursor-not-allowed overflow-hidden"
-      :class="round ? 'rounded-full' : 'rounded-lg'"
+      v-liquid-glow="!disabled"
+      class="group lg-glow-surface lg-button-glass lg-spring-press flex w-full items-center justify-between gap-2 h-9 px-3.5 text-sm font-medium text-on-surface bg-white/40 dark:bg-white/8 cursor-pointer outline-none focus-visible:outline-none transition-[transform,background-color,box-shadow,opacity] duration-250 data-[state=open]:scale-[1.015] data-[state=open]:ring-2 data-[state=open]:ring-primary/25 disabled:opacity-50 disabled:cursor-not-allowed overflow-hidden"
+      :class="round ? 'rounded-full' : 'rounded-2xl'"
     >
       <SelectValue class="min-w-0 truncate">
         <span class="truncate">{{ selectedLabel }}</span>
       </SelectValue>
       <SelectIcon as-child>
         <IconLucideChevronDown
-          class="size-3.5 text-on-surface-variant/50 shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180"
+          class="size-4 text-on-surface-variant/60 shrink-0 transition-transform duration-260 ease-[var(--lg-spring)] group-data-[state=open]:rotate-180"
         />
       </SelectIcon>
     </SelectTrigger>
@@ -78,14 +80,14 @@ const handleChange = (val: string) => {
     <SelectPortal>
       <SelectContent
         position="popper"
-        :side-offset="4"
+        :side-offset="8"
         :collision-padding="12"
         :style="{ zIndex }"
-        class="max-h-60 w-[var(--reka-select-trigger-width)] overflow-hidden rounded-2xl glass-elevated data-[state=open]:animate-select-in data-[state=closed]:animate-select-out"
+        class="max-h-68 w-[var(--reka-select-trigger-width)] overflow-hidden rounded-3xl glass-elevated p-1.5 origin-top data-[state=open]:animate-select-in data-[state=closed]:animate-select-out"
       >
-        <SelectViewport class="p-1">
+        <SelectViewport class="rounded-[18px]">
           <SelectGroup v-for="(group, index) in groups" :key="index">
-            <SelectLabel v-if="group.label" class="px-3 pt-2 pb-1 text-xs text-on-surface-variant">
+            <SelectLabel v-if="group.label" class="px-3.5 pt-2 pb-1 text-xs font-medium text-on-surface-variant/70">
               {{ group.label }}
             </SelectLabel>
             <SelectItem
@@ -94,12 +96,12 @@ const handleChange = (val: string) => {
               :value="String(opt.value)"
               :title="opt.label"
               :style="opt.style"
-              class="relative flex items-center h-8.5 px-3 pr-8 text-sm rounded-md cursor-pointer outline-none focus-visible:outline-none transition-[background-color,color] duration-200 data-[highlighted]:bg-on-surface/8"
-              :class="opt.value === modelValue ? 'text-primary' : 'text-on-surface'"
+              class="relative flex items-center h-9 px-3.5 pr-9 text-sm rounded-2xl cursor-pointer outline-none select-none focus-visible:outline-none transition-[background-color,box-shadow,color,transform] duration-150 active:scale-[0.98] data-[highlighted]:bg-on-surface/10 data-[highlighted]:shadow-[inset_0_0.5px_0_0_var(--lg-specular-top)]"
+              :class="opt.value === modelValue ? 'text-primary font-semibold' : 'text-on-surface font-medium'"
             >
               <SelectItemText class="truncate">{{ opt.label }}</SelectItemText>
-              <SelectItemIndicator class="absolute right-2">
-                <IconLucideCheck class="size-3.5 text-primary" />
+              <SelectItemIndicator class="absolute right-3">
+                <IconLucideCheck class="size-4 text-primary" />
               </SelectItemIndicator>
             </SelectItem>
           </SelectGroup>

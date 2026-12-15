@@ -93,7 +93,7 @@ const descriptionText = computed(() =>
     />
     <div
       v-else
-      class="flex items-center justify-between gap-4 rounded-xl bg-surface-panel border border-solid border-outline-variant/15 px-4 py-3.5 transition-all duration-300"
+      class="flex items-center justify-between gap-4 rounded-2xl bg-on-surface/[0.04] dark:bg-white/[0.045] shadow-[inset_0_0.5px_0_0_rgb(255_255_255/0.06)] px-4 py-3.5 transition-all duration-300"
       :class="highlightKey === item.key ? 'animate-highlight-pulse' : ''"
     >
       <div class="min-w-0 flex-1">

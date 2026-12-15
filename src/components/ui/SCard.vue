@@ -31,16 +31,16 @@ withDefaults(defineProps<SCardProps>(), {
 /** 变体到背景 / 边框样式的映射 */
 const variantClass: Record<NonNullable<SCardProps["variant"]>, { bg: string; border: string }> = {
   default: {
-    bg: "bg-surface-panel/52 backdrop-blur-lg backdrop-saturate-150 shadow-[0_6px_20px_-6px_rgb(0_0_0/0.12)]",
-    border: "border-on-surface/8 dark:border-white/8",
+    bg: "bg-surface-panel/42 backdrop-blur-lg backdrop-saturate-150 shadow-[inset_0_0.5px_0_0_rgb(255_255_255/0.08),0_6px_20px_-6px_rgb(0_0_0/0.12)]",
+    border: "border-transparent",
   },
   primary: {
     bg: "bg-primary/8 backdrop-blur-lg backdrop-saturate-150 shadow-[0_6px_20px_-6px_rgb(var(--s-primary)/0.14)]",
     border: "border-primary/18",
   },
   settings: {
-    bg: "bg-surface-panel/46 dark:bg-on-surface/5 backdrop-blur-lg backdrop-saturate-150",
-    border: "border-on-surface/8 dark:border-white/8",
+    bg: "bg-on-surface/[0.04] dark:bg-white/[0.045] backdrop-blur-lg backdrop-saturate-150 shadow-[inset_0_0.5px_0_0_rgb(255_255_255/0.06)]",
+    border: "border-transparent",
   },
 };
 

@@ -349,7 +349,7 @@ onMounted(() => {
     <SideBarLogo :collapsed="sidebarCollapsed" />
     <SContextMenu :items="contextMenuItems" @select="onContextMenuSelect">
       <div
-        class="flex-1 min-h-0 pb-3 overflow-y-auto transition-[padding] duration-300"
+        class="flex-1 min-h-0 pt-2 pb-3 overflow-y-auto transition-[padding] duration-300"
         :class="
           sidebarCollapsed ? 'px-2 [&::-webkit-scrollbar]:hidden' : 'px-3 [scrollbar-gutter:stable]'
         "

@@ -5,7 +5,7 @@ import { appVersion, getArtistCacheDir } from "@main/utils/config";
 import { toCacheUrl } from "@main/utils/protocol";
 
 /** MusicBrainz User-Agent */
-const UA = `SPlayer-Next-Redesign/${appVersion} (https://github.com/SPlayer-Dev/SPlayer-Next)`;
+const UA = `SPlayer-Next-Redesign/${appVersion} (https://github.com/SPlayer-CE/SPlayer-Next-Redesign)`;
 
 /** 预取并发数 */
 const PREFETCH_CONCURRENCY = 2;

@@ -2,11 +2,11 @@
 
 <img alt="SPlayer Next Redesign logo" width="120" height="120" src="public/icons/favicon.png" />
 
-<h2>SPlayer Next Redesign</h2>
+<h1>SPlayer Next Redesign</h1>
 
-<p>🎵 Cross-platform desktop music player with Liquid Glass UI, rich lyric support, and wide audio format compatibility.</p>
+<p>🎵 A cross-platform desktop music player redesigned with Liquid Glass aesthetics, built-in Listen Together, rich lyrics, and wide audio format compatibility.</p>
 
-<p>A community Liquid Glass redesign fork based on <a href="https://github.com/SPlayer-Dev/SPlayer-Next">SPlayer-Next</a>.</p>
+<p>An open-source community redesign fork of <a href="https://github.com/SPlayer-Dev/SPlayer-Next">SPlayer-Next</a>.</p>
 
 [![Stars](https://img.shields.io/github/stars/SPlayer-CE/SPlayer-Next-Redesign?style=flat)](https://github.com/SPlayer-CE/SPlayer-Next-Redesign/stargazers)
 [![Release](https://img.shields.io/github/v/release/SPlayer-CE/SPlayer-Next-Redesign)](https://github.com/SPlayer-CE/SPlayer-Next-Redesign/releases)
@@ -19,90 +19,96 @@
 
 ---
 
-## Features
+## Highlights & Features
 
-This working branch adds native Messages, independent Listen Together, official invite links, and cross-device history/resume. See the [module guide](docs/social/README.md) and [current validation status](docs/social/iteration-2026-10-04.md). Independent room synchronization has been tested with two accounts; online presence reporting and remote read receipts still lack protocol evidence. See [message polish and request limits](docs/social/message-polish-and-diagnostics.md) for the latest local fixes. Installer rebuilds are triggered after local checks; runtime acceptance remains separate. The derivative retains AGPL-3.0.
+- ✨ **Liquid Glass Design** — Clear optical center with rounded-bezel SVG lens refraction, Fresnel rim highlights, interactive pointer glow, spring physics, and default **Floating** layout with **Shared Element Transitions**
+- 🎨 **Motion Cover & Multi-Layout Player** — **AM-first Motion Cover** enabled by default; supports Classic, Full Cover, Full Lyric, and Apple Music full-player layouts alongside default and floating player bars
+- 🎧 **Listen Together & Social** — Built-in Listen Together rooms with synchronized playback & queues, invite links/cards, direct messages, and cross-device playback resume across all player layouts
+- 🏆 **NCM Toplists** — Integrated NCM curated toplists directly on the Home and Search pages
+- 📝 **Rich Cross-Platform Lyrics** — LRC / QRC / YRC / TTML with word-by-word highlighting and translations, supporting Desktop Lyric, Dynamic Island, Windows Taskbar Lyric, and **macOS Menu Bar Lyric** (native Swift/AppKit, no external API or plugin required)
+- 🌐 **Streaming & Local Library** — Subsonic / Navidrome / Jellyfin / Emby multi-server support, local library scanning, metadata & cover editor, and built-in download manager
+- ⚡ **High-Performance Native Engine** — Powered by FFmpeg + Rust (`audio-engine`, `media-ctrl`, `taskbar-lyric`, `opencc`, etc.) with real-time FFT spectrum, system media controls (SMTC / MPRIS / Now Playing), Discord RPC, and Last.fm scrobbling
 
-- 🎵 **Broad format support** — MP3, FLAC, WAV, AAC, OGG, APE, and more, decoded via FFmpeg
-- 📝 **Rich lyrics** — LRC / QRC / YRC / TTML, word-by-word highlighting and translations, with desktop, dynamic-island, and taskbar lyric windows
-- 🌐 **Streaming servers** — Subsonic / Navidrome / Jellyfin / Emby (multi-server, auto-connect)
-- 🖥️ **Cross-platform** — Windows / macOS / Linux
-- 🎚️ **Audio spectrum** — real-time FFT visualization
-- 🏷️ **Metadata editing** — edit local track tags and cover art
-- ⬇️ **Downloads** — built-in download manager
-- 🎧 **System media integration** — Windows SMTC / Linux MPRIS / macOS Now Playing + Discord RPC
-- ⚡ **High-performance audio engine** — FFmpeg + Rust
-- 🎨 **Adaptive theming** — cover-based colors, Light / Dark / Auto
-- 📈 **Last.fm scrobbling**
+---
 
 ## Development
 
 ### Requirements
 
-- **Node.js** >= 22
-- **pnpm** >= 10
-- **Rust toolchain** (required to build the native modules; see below)
+- **Node.js** >= 24.0.0
+- **pnpm** >= 12
+- **Rust toolchain** (for building Rust native addons)
+- **Xcode Command Line Tools** (macOS only, for building `native/menubar-lyric`)
 
 ### Native Modules
 
-Core performance features are powered by Rust-based native modules:
+| Module              | Platform | Description                                                            |
+| ------------------- | -------- | ---------------------------------------------------------------------- |
+| `audio-engine`      | All      | FFmpeg audio decoding, playback engine, FFT spectrum, cover extraction |
+| `audio-capture`     | All      | System audio capture & recognition support                             |
+| `media-ctrl`        | All      | System media controls (SMTC / MPRIS / Now Playing) + Discord RPC       |
+| `opencc`            | All      | Simplified / Traditional Chinese lyric conversion                      |
+| `taskbar-lyric`     | Windows  | Native Windows taskbar lyric rendering                                 |
+| `taskbar-thumbnail` | Windows  | Windows taskbar thumbnail playback controls                            |
+| `menubar-lyric`     | macOS    | Native Swift/AppKit menu bar word-by-word lyrics & controls            |
 
-| Module          | Description                                                                        |
-| --------------- | ---------------------------------------------------------------------------------- |
-| `audio-engine`  | High-performance audio decoding (FFmpeg), playback, FFT spectrum, cover extraction |
-| `media-ctrl`    | System media controls + Discord Rich Presence                                      |
-| `taskbar-lyric` | Native Windows taskbar lyric rendering                                             |
-
-`pnpm dev` and `pnpm build` compile the native modules automatically. To skip them (e.g. when working only on the UI), set `SKIP_NATIVE_BUILD=true`.
+`pnpm dev` and `pnpm build` compile the Rust native modules automatically. Set `SKIP_NATIVE_BUILD=true` to skip native builds when iterating on UI code.
 
 ### Getting Started
 
 ```bash
-# 1. Install dependencies
+# Install dependencies
 pnpm install
 
-# 2. Start the dev app (builds native modules in debug, then launches Electron)
+# Start development server + Electron
 pnpm dev
 ```
 
-### Building
+### Building & Packaging
 
 ```bash
-pnpm build         # Full build: clean → native → typecheck → electron-vite
+pnpm build         # Clean → native addons → typecheck → electron-vite build
 
-pnpm build:win     # Package for Windows
-pnpm build:mac     # Package for macOS
-pnpm build:linux   # Package for Linux (AppImage / deb / rpm / tar.gz / pacman)
+pnpm build:win     # Package Windows installer & portable zip
+pnpm build:mac     # Package macOS DMG & zip
+pnpm build:linux   # Package Linux (AppImage / deb / rpm / tar.gz / pacman)
 ```
 
-> By default a build targets the current architecture only. Cross-compilation is not supported.
+> On macOS, compile the menu bar lyric helper before packaging:
+> `swift build --package-path native/menubar-lyric -c release`
 
-### Other Scripts
+### Useful Scripts
 
 ```bash
-pnpm typecheck        # tsc + vue-tsc (node + web targets)
-pnpm lint             # ESLint
-pnpm format           # Prettier
-pnpm build:native     # Build the Rust native modules only (add `--dev` for debug)
+pnpm typecheck     # TypeScript checks for Node & Web targets
+pnpm lint          # ESLint
+pnpm format        # Prettier
+pnpm test          # Run Node & Vitest test suites
 ```
+
+---
 
 ## Acknowledgements
 
-Special thanks to the open-source projects that make SPlayer-Next possible:
+Special thanks to the upstream and open-source projects that inspired and powered **SPlayer Next Redesign**:
 
+- [SPlayer-Next](https://github.com/SPlayer-Dev/SPlayer-Next) — Original upstream desktop music player
+- [GeekerKuan / SPlayer-Next (social-together)](https://github.com/GeekerKuan/SPlayer-Next/tree/social-together) — Listen Together rooms, direct messages, and cross-device playback resume design & implementation
+- [SPlayer-MenuBar-Lyrics](https://github.com/SPlayer-CE/SPlayer-MenuBar-Lyrics) — Reference implementation for macOS menu bar lyrics
+- [Liquid Glass UI](https://liquidglass.onemorethink.dev/) — Optical lens refraction & Liquid Glass component inspiration
 - [applemusic-like-lyrics](https://github.com/Steve-xmh/applemusic-like-lyrics) — Apple Music-style lyrics display component library
-- [NeteaseCloudMusicApiEnhanced](https://github.com/neteasecloudmusicapienhanced/api-enhanced) — NetEase Cloud Music API (backup + enhanced)
+- [NeteaseCloudMusicApiEnhanced](https://github.com/neteasecloudmusicapienhanced/api-enhanced) — NCM API enhancement & backup
+
+---
 
 ## License
 
 This project is licensed under the [GNU Affero General Public License v3.0 (AGPL-3.0)](https://www.gnu.org/licenses/agpl-3.0.html).
 
 - **Modification & distribution:** any modification or distribution must also be released under **AGPL-3.0**, with the complete source code provided.
-- **Derivative works:** must adopt **AGPL-3.0** as well, and must retain this project's license and copyright notice in an appropriate place.
-- **Attribution:** the original author and copyright information must be preserved. You may add your own notice for a derivative work, but you must not remove or alter the original.
-- **Commercial use:** if used for sale or any other for-profit purpose, the source code and a link to the original project must be provided. Because this project relies on third-party services, commercial use may carry legal risk.
-- **No warranty:** the software is provided "as is", without warranty of any kind, as described in the AGPL-3.0.
+- **Derivative works:** must adopt **AGPL-3.0** as well, and retain original license and copyright notices.
+- **No warranty:** provided "as is", without warranty of any kind, as described in AGPL-3.0.
 
 ## Disclaimer
 
-This project is intended for personal learning and research only, and must not be used for commercial or unlawful purposes. Some features rely on third-party APIs; users are solely responsible for ensuring their use complies with the relevant laws, regulations, and service agreements. The authors accept no liability for any direct or indirect consequences arising from the use of this project.
+This project is intended for personal learning and research only, and must not be used for commercial or unlawful purposes. Users are solely responsible for ensuring compliance with relevant laws, regulations, and third-party service terms.

@@ -124,7 +124,7 @@ const handleEscape = (event: KeyboardEvent): void => {
 
 <template>
   <div
-    class="text-on-surface border border-solid backdrop-blur-md shadow-[inset_0_1px_1px_rgb(0_0_0/0.06),inset_0_-1px_0_rgb(255_255_255/0.12)] transition-[border-color,box-shadow,background-color,width,opacity] duration-250"
+    class="text-on-surface border border-solid backdrop-blur-md shadow-[inset_0_1px_2px_rgb(0_0_0/0.08)] transition-[border-color,box-shadow,background-color,width,opacity] duration-250"
     :class="[
       isTextarea ? 'relative block' : 'flex items-center gap-2',
       sizeClasses,
@@ -132,10 +132,10 @@ const handleEscape = (event: KeyboardEvent): void => {
       isFocused
         ? status === 'error'
           ? 'bg-on-surface/8 border-red-500 ring-2 ring-red-500/20'
-          : 'bg-on-surface/8 border-primary/80 ring-2 ring-primary/20'
+          : 'bg-on-surface/8 border-primary/70 ring-2 ring-primary/20'
         : status === 'error'
           ? 'bg-on-surface/4 border-red-500/60 hover:bg-on-surface/8'
-          : 'bg-on-surface/4 border-on-surface/12 hover:bg-on-surface/8 hover:border-on-surface/22',
+          : 'bg-black/[0.05] dark:bg-white/[0.06] border-transparent hover:bg-black/[0.08] dark:hover:bg-white/[0.09]',
       disabled ? 'opacity-50 cursor-not-allowed' : '',
     ]"
   >

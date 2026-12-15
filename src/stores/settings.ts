@@ -107,10 +107,10 @@ export const useSettingsStore = defineStore(
 
     /** 外观 */
     const appearance = reactive<AppearanceSettings>({
-      layoutMode: "default",
+      layoutMode: "floating",
       songListStyle: "comfortable",
       routeTransition: "fade",
-      seamlessTransition: false,
+      seamlessTransition: true,
       reduceMotion: false,
       sidebarCollapsed: false,
       sidebarPlaylistCover: false,
@@ -155,7 +155,7 @@ export const useSettingsStore = defineStore(
       autoCenterCover: true,
       showPlaybackSource: false,
       followCoverColor: true,
-      motionCoverSource: "off",
+      motionCoverSource: "amFirst",
       autoImmersive: true,
       outputDevice: null,
       pauseOnDeviceSwitch: false,

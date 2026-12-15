@@ -66,25 +66,25 @@ const handleSelect = (item: DropdownMenuItem): void => {
 /** 内容区域样式 */
 const contentClass = computed(() =>
   [
-    "min-w-32 rounded-xl p-1 text-sm data-[state=open]:animate-popover-in data-[state=closed]:animate-popover-out",
-    props.cover ? "glass-cover" : "glass-elevated",
+    "min-w-44 rounded-3xl p-1.5 text-sm origin-[var(--reka-dropdown-menu-content-transform-origin)] lg-menu-grow",
+    props.cover ? "glass-cover" : "lg-menu-surface",
   ].join(" "),
 );
 
 /** 菜单项样式 */
 const menuItemClass = computed(() =>
   [
-    "flex items-center gap-2 px-2 py-1.5 rounded-md outline-none select-none cursor-pointer data-[disabled]:opacity-40 data-[disabled]:pointer-events-none",
+    "flex items-center gap-2.5 min-h-9 px-3.5 py-2 rounded-2xl font-medium outline-none select-none cursor-pointer transition-[background-color,box-shadow,transform] duration-150 active:scale-[0.98] data-[disabled]:opacity-40 data-[disabled]:pointer-events-none",
     props.cover
-      ? "text-cover data-[highlighted]:bg-cover/15"
-      : "text-on-surface data-[highlighted]:bg-on-surface/12",
+      ? "text-cover data-[highlighted]:bg-cover/14 data-[highlighted]:shadow-[inset_0_0.5px_0_0_rgb(255_255_255/0.22)] data-[state=open]:bg-cover/14 data-[state=open]:shadow-[inset_0_0.5px_0_0_rgb(255_255_255/0.22)]"
+      : "text-on-surface data-[highlighted]:bg-on-surface/10 data-[highlighted]:shadow-[inset_0_0.5px_0_0_var(--lg-specular-top)] data-[state=open]:bg-on-surface/10 data-[state=open]:shadow-[inset_0_0.5px_0_0_var(--lg-specular-top)]",
   ].join(" "),
 );
 </script>
 
 <template>
   <DropdownMenuRoot @update:open="onOpenChange">
-    <DropdownMenuTrigger as="div" class="inline-flex">
+    <DropdownMenuTrigger as="div" class="inline-flex data-[state=open]:scale-105 transition-transform duration-240 ease-[var(--lg-spring)]">
       <slot name="trigger" />
     </DropdownMenuTrigger>
 
@@ -109,11 +109,11 @@ const menuItemClass = computed(() =>
             </DropdownMenuSubTrigger>
             <DropdownMenuPortal>
               <DropdownMenuSubContent
-                :side-offset="4"
+                :side-offset="8"
                 :avoid-collisions="true"
                 :collision-padding="12"
                 :style="{ zIndex }"
-                :class="[contentClass, 'max-h-60 overflow-y-auto']"
+                :class="[contentClass, 'max-h-68 overflow-y-auto']"
               >
                 <template v-for="(child, childIndex) in item.children" :key="child.key">
                   <SDivider

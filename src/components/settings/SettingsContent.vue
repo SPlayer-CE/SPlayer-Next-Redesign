@@ -73,7 +73,7 @@ onMounted(() => {
   <div class="flex h-full overflow-hidden">
     <!-- 左侧 -->
     <div
-      class="w-70 shrink-0 flex flex-col bg-surface-panel/30 border-r border-r-solid border-r-white/15 p-5"
+      class="w-70 shrink-0 flex flex-col bg-surface-panel/22 border-r border-r-solid border-r-on-surface/[0.06] p-5"
     >
       <h2 class="text-2xl font-bold mb-1 px-1">{{ t("settings.title") }}</h2>
       <p class="text-sm text-on-surface-variant/80 mb-5 px-1">{{ t("settings.subtitle") }}</p>

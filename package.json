@@ -2,7 +2,7 @@
   "name": "splayer-next-redesign",
   "productName": "SPlayer Next Redesign",
   "desktopName": "top.imsyy.splayer_next_redesign",
-  "version": "1.2.1",
+  "version": "0.1.0",
   "description": "Cross-platform desktop music player with rich lyric support and wide audio format compatibility",
   "type": "module",
   "packageManager": "pnpm@12.15.0",
@@ -12,13 +12,13 @@
     "email": "imsyy1024@gmail.com",
     "url": "https://imsyy.top"
   },
-  "homepage": "https://splayer-next.imsyy.top",
+  "homepage": "https://github.com/SPlayer-CE/SPlayer-Next-Redesign",
   "repository": {
     "type": "git",
-    "url": "https://github.com/SPlayer-Dev/SPlayer-Next"
+    "url": "https://github.com/SPlayer-CE/SPlayer-Next-Redesign"
   },
   "bugs": {
-    "url": "https://github.com/SPlayer-Dev/SPlayer-Next/issues"
+    "url": "https://github.com/SPlayer-CE/SPlayer-Next-Redesign/issues"
   },
   "license": "AGPL-3.0",
   "license-file": "LICENSE",

@@ -41,11 +41,11 @@ const handleSelect = (item: DropdownMenuItem): void => {
 
 /** 内容区域样式 */
 const contentClass =
-  "min-w-32 max-w-52 rounded-xl glass-elevated p-1 text-sm data-[state=open]:animate-popover-in data-[state=closed]:animate-popover-out";
+  "min-w-44 max-w-60 rounded-3xl lg-menu-surface p-1.5 text-sm origin-[var(--reka-context-menu-content-transform-origin)] lg-menu-grow";
 
 /** 菜单项样式 */
 const menuItemClass =
-  "flex items-center gap-2 px-2 py-1.5 rounded-md text-on-surface outline-none select-none cursor-pointer data-[highlighted]:bg-on-surface/12 data-[disabled]:opacity-40 data-[disabled]:pointer-events-none";
+  "flex items-center gap-2.5 min-h-9 px-3.5 py-2 rounded-2xl font-medium text-on-surface outline-none select-none cursor-pointer transition-[background-color,box-shadow,transform] duration-150 active:scale-[0.98] data-[highlighted]:bg-on-surface/10 data-[highlighted]:shadow-[inset_0_0.5px_0_0_var(--lg-specular-top)] data-[state=open]:bg-on-surface/10 data-[state=open]:shadow-[inset_0_0.5px_0_0_var(--lg-specular-top)] data-[disabled]:opacity-40 data-[disabled]:pointer-events-none";
 </script>
 
 <template>
@@ -75,11 +75,11 @@ const menuItemClass =
             </ContextMenuSubTrigger>
             <ContextMenuPortal>
               <ContextMenuSubContent
-                :side-offset="4"
+                :side-offset="8"
                 :avoid-collisions="true"
                 :collision-padding="12"
                 :style="{ zIndex }"
-                :class="[contentClass, 'max-h-60 overflow-y-auto']"
+                :class="[contentClass, 'max-h-68 overflow-y-auto']"
               >
                 <template v-for="(child, childIndex) in item.children" :key="child.key">
                   <SDivider v-if="child.separator && childIndex > 0" class="mx-1.5 my-0.5" />
