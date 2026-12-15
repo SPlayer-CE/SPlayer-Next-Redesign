@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from "pinia";
 import { flushPromises } from "@vue/test-utils";
 import { beforeEach, expect, it, vi } from "vitest";
-import type { LyricLine } from "@shared/types/lyrics";
+import type { LyricLine } from "lyric-kit";
 import { useMediaStore } from "./media";
 
 const f = vi.hoisted(() => ({ transform: vi.fn() }));

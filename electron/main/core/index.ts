@@ -20,7 +20,6 @@ import { isMac } from "@main/utils/config";
 import { registerIpcHandlers } from "@main/ipc";
 import { init as initMedia } from "@main/services/media";
 import { init as initLastfm } from "@main/services/lastfm";
-import { shutdown as shutdownNeteasePlaybackSync } from "@main/services/neteaseScrobble";
 import { initGlobalHotkey } from "@main/services/globalHotkey";
 import { initDatabase } from "@main/database";
 import { init as initSongCache } from "@main/services/songCache";
@@ -59,7 +58,6 @@ const configureMemoryOptimizations = (): void => {
 const MEMORY_LOG_INTERVAL_MS = 10 * 60 * 1000;
 /** 启动后首次采样延迟，避开启动期波动 */
 const MEMORY_LOG_FIRST_DELAY_MS = 60 * 1000;
-let neteasePlaybackSyncFlushed = false;
 
 /** 记录各进程内存工作集，用于量化内存表现与防劣化对比 */
 const logProcessMemory = (): void => {
@@ -144,7 +142,7 @@ export const initApp = (): void => {
     // 创建主窗口
     const mainWindow = createMainWindow();
     // 播放配置同步前准备系统媒体控件，对外服务等待启动层退出。
-    mainWindow.once("show", () => {
+    mainWindow?.once("show", () => {
       initMedia();
     });
     initSocialNotifications(async (item, accountId) => {

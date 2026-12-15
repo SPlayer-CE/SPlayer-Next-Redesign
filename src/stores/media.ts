@@ -127,9 +127,6 @@ export const useMediaStore = defineStore("media", () => {
     };
   };
 
-  /** 简繁转换竞态 token */
-  let transformToken = 0;
-
   /** 重置歌词状态 */
   const resetLyricState = (): void => {
     transformToken++;

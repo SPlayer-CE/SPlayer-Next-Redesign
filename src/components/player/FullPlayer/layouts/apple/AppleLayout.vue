@@ -63,15 +63,17 @@ const toggleLyric = (): void => {
       :style="{ transform: infoCentered ? 'translateX(calc(50vw - 50%))' : undefined }"
     >
       <div
-        class="w-[min(50vh,38vw)] flex flex-col gap-[3vh]"
+        class="flex flex-col transition-[width,gap] duration-400 ease-[cubic-bezier(0.4,0,0.2,1)]"
+        :class="showTogether ? 'w-[min(46vh,36vw)] gap-[2vh]' : 'w-[min(50vh,38vw)] gap-[3vh]'"
         @mouseenter="onBarEnter"
         @mouseleave="onBarLeave"
       >
         <div v-if="showTogether" class="flex justify-center">
-          <TogetherAudience :visible="showTogether && status.isPlayerExpanded" />
+          <TogetherAudience compact :visible="showTogether && status.isPlayerExpanded" />
         </div>
         <PlayerCover
-          class="w-full aspect-square rounded-xl shadow-[0_16px_40px_rgba(0,0,0,0.3)] transition-shadow duration-500 ease-out"
+          class="mx-auto aspect-square rounded-xl shadow-[0_16px_40px_rgba(0,0,0,0.3)] transition-[width,box-shadow] duration-400 ease-[cubic-bezier(0.4,0,0.2,1)]"
+          :class="showTogether ? 'w-[min(34vh,30vw)]' : 'w-full'"
         />
         <AppleControls />
       </div>

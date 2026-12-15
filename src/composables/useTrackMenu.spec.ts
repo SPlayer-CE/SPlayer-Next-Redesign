@@ -24,6 +24,7 @@ vi.mock("@/stores/settings", () => ({
 }));
 vi.mock("@/stores/plugins", () => ({ usePluginsStore: () => ({ menuContributions: [] }) }));
 vi.mock("@/stores/status", () => ({ useStatusStore: () => ({}) }));
+vi.mock("@/stores/download", () => ({ useDownloadStore: () => ({ isDownloaded: () => false }) }));
 vi.mock("@/composables/useCopyText", () => ({ useCopyText: () => ({ copy: vi.fn() }) }));
 vi.mock("@/composables/useToast", () => ({
   toast: { success: mocks.success, error: mocks.error },

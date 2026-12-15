@@ -166,7 +166,7 @@ export const registerTogetherIpc = (): void => {
   handle("readClipboardInvite", async (args): Promise<TogetherClipboardInvite | null> => {
     z.tuple([]).parse(args);
     if (!getMainWindow()?.isFocused()) return null;
-    const text = clipboard.readText();
+    const text = await clipboard.readText();
     const digest = createHash("sha256")
       .update(text)
       .update(getNeteaseCookies().MUSIC_U || "")

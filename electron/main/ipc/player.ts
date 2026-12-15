@@ -63,7 +63,6 @@ import type { JsMusicMetadata } from "@splayer/audio-engine";
 import type { AutoMixPrepareOptions, PlaybackTransitionMode } from "@shared/types/automix";
 import { canAutoMix } from "@main/services/automix/planner";
 import {
-  isTogetherPlaybackLocked,
   canLoadTogetherTrack,
   canPlayTogetherTrack,
   routeTogetherControl,

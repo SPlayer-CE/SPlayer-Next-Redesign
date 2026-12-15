@@ -126,6 +126,7 @@ const onMoreMenuSelect = (key: string): void => {
       <SPopover trigger="hover" side="top" :cover="cover" content-class="px-3 pb-2 pt-3">
         <template #trigger>
           <SButton
+            data-testid="volume-button"
             :type="buttonType"
             variant="ghost"
             circle

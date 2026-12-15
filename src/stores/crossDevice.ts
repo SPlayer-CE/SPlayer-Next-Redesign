@@ -101,10 +101,13 @@ export const useCrossDeviceStore = defineStore("crossDevice", () => {
       const status = useStatusStore();
       status.repeatMode = playMode === "single_loop" ? "one" : "list";
       status.shuffleMode = playMode === "random" ? "on" : "off";
-      await player.playFrom(tracks, index, {
-        originId: "cross-device",
-        originType: "page",
-        originName: "",
+      await player.playFrom(tracks, {
+        startIndex: index,
+        context: {
+          originId: "cross-device",
+          originType: "page",
+          originName: "",
+        },
       });
     } catch {
       if (generation === epoch) error.value = "offline";

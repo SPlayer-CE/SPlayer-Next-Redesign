@@ -95,7 +95,7 @@ describe("感知音量控制", () => {
     expect(restored.wrapper.text()).toContain("50%");
   });
 
-  it.each(["button", ".w-7"])("%s 上的滚轮与快捷键都按感知位置调整 5%%", async (target) => {
+  it.each(["[data-testid='volume-button']", ".w-7"])("%s 上的滚轮与快捷键都按感知位置调整 5%%", async (target) => {
     const { wrapper, status } = mountToolbar();
     status.volume = 0.125;
     await nextTick();
@@ -116,10 +116,10 @@ describe("感知音量控制", () => {
     const { wrapper, status } = mountToolbar();
     status.volume = 0.027;
     await nextTick();
-    await wrapper.get("button").trigger("click");
+    await wrapper.get("[data-testid='volume-button']").trigger("click");
     expect(status.volume).toBe(0);
     expect(wrapper.text()).toContain("0%");
-    await wrapper.get("button").trigger("click");
+    await wrapper.get("[data-testid='volume-button']").trigger("click");
     expect(status.volume).toBe(0.027);
     expect(wrapper.text()).toContain("11%");
   });
@@ -130,17 +130,17 @@ describe("感知音量控制", () => {
     expect(dispatch("player.volumeUp")).toBe(true);
     expect(status.volume).toBeCloseTo(0.006923, 5);
     await nextTick();
-    await wrapper.get("button").trigger("wheel", { deltaY: 100 });
+    await wrapper.get("[data-testid='volume-button']").trigger("wheel", { deltaY: 100 });
     expect(status.volume).toBe(0);
     dispatch("player.volumeDown");
     expect(status.volume).toBe(0);
-    await wrapper.get("button").trigger("wheel", { deltaY: 100 });
+    await wrapper.get("[data-testid='volume-button']").trigger("wheel", { deltaY: 100 });
     expect(status.volume).toBe(0);
     status.volume = 1;
     dispatch("player.volumeUp");
     expect(status.volume).toBe(1);
     await nextTick();
-    await wrapper.get("button").trigger("wheel", { deltaY: -100 });
+    await wrapper.get("[data-testid='volume-button']").trigger("wheel", { deltaY: -100 });
     expect(status.volume).toBe(1);
   });
 });

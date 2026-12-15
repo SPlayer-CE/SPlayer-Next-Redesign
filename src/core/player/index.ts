@@ -19,6 +19,7 @@ import { useStatusStore } from "@/stores/status";
 import { useStreamingStore } from "@/stores/streaming";
 import { usePluginsStore } from "@/stores/plugins";
 import { useLibraryStore } from "@/stores/library";
+import { useHistoryStore } from "@/stores/history";
 import * as queue from "@/stores/queue";
 import * as fm from "./fm";
 import * as playback from "@/services/playback";
@@ -286,31 +287,6 @@ export const load = async (
   }
 };
 
-/** 创建音源重试状态 */
-const createSourceRetryState = (): SourceRetryState => ({
-  skipDownloaded: false,
-  skipCache: false,
-  skipOfficialOnline: false,
-  skippedPluginIds: new Set<string>(),
-});
-
-/**
- * 根据当前重试状态解析音源
- * @param track - 要解析的 Track
- * @param retry - 当前重试状态
- */
-const resolveTrackSourceWithRetry = (
-  track: Track,
-  retry: SourceRetryState,
-  onError: (error: string) => void,
-): Promise<ResolvedTrackSource | null> =>
-  resolveTrackSource(track, {
-    silent: true,
-    onError,
-    officialOnly: ownsTogetherPlayback(),
-    skipOfficialOnline: retry.skipOfficialOnline,
-    skipPluginIds: [...retry.skippedPluginIds],
-  });
 /**
  * 记录可继续兜底的音源失败
  * @param resolved - 本次加载使用的音源
@@ -788,11 +764,9 @@ export const stop = async (): Promise<void> => {
  */
 let seekTarget: number | null = null;
 let seekTimer: ReturnType<typeof setTimeout> | null = null;
-let seekSerial = 0;
 
 /** 切歌、退出或引擎确认时必须清掉目标与截止定时器，不能永久冻结位置推送。 */
 export const clearLocalSeek = (): void => {
-  seekSerial++;
   if (seekTimer) clearTimeout(seekTimer);
   seekTimer = null;
   seekTarget = null;
@@ -842,10 +816,10 @@ export const seekLocally = async (posMs: number, restartRound = false): Promise<
   // 歌曲加载中 seek 无意义：引擎此刻没有可 seek 的解码线程，
   // 且 seekTarget 残留会让加载完成后的 position 推送被持续丢弃
   if (status.trackLoading) return false;
-  const token = invalidatePlaybackOperation();
   const previousPosition = status.position;
-  // 先冻结插值，再写入位置
+  // 先冻结插值，再写入位置（markSeek 内部会递增 trackToken）
   markSeek(posMs);
+  const token = trackToken;
 
   const result = await (restartRound
     ? window.api.player.seek(posMs, true)

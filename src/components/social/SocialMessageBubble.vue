@@ -51,7 +51,7 @@ const openCard = async (): Promise<void> => {
     opening.value = true;
     try {
       const tracks = await songsByIds([card.id]);
-      if (!disposed && tracks.length) await player.playFrom(tracks, 0);
+      if (!disposed && tracks.length) await player.playFrom(tracks, { startIndex: 0 });
       else if (!disposed) failed.value = true;
     } catch {
       if (!disposed) failed.value = true;
