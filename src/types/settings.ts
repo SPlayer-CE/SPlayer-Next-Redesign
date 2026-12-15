@@ -32,6 +32,28 @@ export type PlayerLayout =
 /** 界面视觉风格 */
 export type UiStyle = "liquid-glass" | "classic";
 
+/** Folia 歌词动画预设风格 */
+export type FoliaLyricStyle =
+  | "sonnet"
+  | "tempera"
+  | "lumiere"
+  | "classic"
+  | "cadenza"
+  | "partita"
+  | "fume"
+  | "tilt"
+  | "claddagh"
+  | "monet"
+  | "pendolo"
+  | "cappella"
+  | "diorama"
+  | "nebbia"
+  | "hanabi"
+  | "still";
+
+/** 歌词引擎类型 */
+export type LyricEngineType = "physics" | "amll" | "folia";
+
 /**
  * 歌曲播放时间显示格式
  * - current-total: 播放时间 / 总时长
@@ -223,7 +245,9 @@ export interface LyricSettings {
   /** 用户自定义正则 */
   excludeLyricsUserRegexes: string[];
   /** 歌词引擎类型 */
-  engine: "physics" | "amll";
+  engine: "physics" | "amll" | "folia";
+  /** Folia 歌词动画风格 */
+  foliaStyle: FoliaLyricStyle;
   /** AM 歌词是否启用物理回弹与缩放 */
   useAMSpring: boolean;
   /** AMLL 垂直位移弹簧参数 */

@@ -1267,7 +1267,28 @@
     },
     "lyricEngine": {
       "physics": "默认",
-      "amll": "AMLL"
+      "amll": "AMLL",
+      "folia": "Folia 动画"
+    },
+    "foliaStyle": {
+      "label": "Folia 动画风格",
+      "description": "选择 Folia 歌词动画的舞台视觉预设",
+      "sonnet": "商籁（Sonnet）",
+      "tempera": "凝彩（Tempera）",
+      "lumiere": "绘光（Lumiere）",
+      "classic": "流光（Classic）",
+      "cadenza": "心象（Cadenza）",
+      "partita": "云阶（Partita）",
+      "fume": "浮名（Fume）",
+      "tilt": "倾诉（Tilt）",
+      "claddagh": "回环（Claddagh）",
+      "monet": "莫奈（Monet）",
+      "pendolo": "时计（Pendolo）",
+      "cappella": "群唱（Cappella）",
+      "diorama": "镜台（Diorama）",
+      "nebbia": "雾笺（Nebbia）",
+      "hanabi": "花火（Hanabi）",
+      "still": "静止（Still）"
     },
     "confirm": {
       "highResourceTitle": "高占用功能",

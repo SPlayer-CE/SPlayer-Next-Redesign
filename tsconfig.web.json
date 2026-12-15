@@ -9,10 +9,13 @@
     "electron/preload/*.d.ts",
     "shared/**/*"
   ],
+  "exclude": ["src/folia/**/*"],
   "compilerOptions": {
+    "jsx": "react-jsx",
     "tsBuildInfoFile": "node_modules/.cache/tsconfig.web.tsbuildinfo",
     "paths": {
       "@/*": ["./src/*"],
+      "@folia/*": ["./src/folia/*"],
       "@shared/*": ["./shared/*"],
       "@windows/*": ["./windows/*"]
     },

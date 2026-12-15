@@ -255,6 +255,7 @@ export const useSettingsStore = defineStore(
       excludeLyricsUserKeywords: [],
       excludeLyricsUserRegexes: [],
       engine: "physics",
+      foliaStyle: "classic",
       useAMSpring: true,
       amllVerticalSpringMass: 1,
       amllVerticalSpringDamping: 15,

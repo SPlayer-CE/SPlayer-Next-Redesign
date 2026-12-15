@@ -109,23 +109,31 @@ const lyricSubFontSize = computed(() => {
 </script>
 
 <template>
-  <!-- 字号设在外层，让布局插入的头部信息与歌词同比缩放 -->
-  <div class="relative flex-1 min-h-0 flex flex-col" :style="{ fontSize: lyricFontSize }">
+  <!-- 字号设在外层，让布局插入的头部信息与歌词同比缩放；Folia 引擎独立管理字号与排版 -->
+  <div
+    class="relative flex-1 min-h-0 flex flex-col"
+    :style="settings.lyric.engine === 'folia' ? undefined : { fontSize: lyricFontSize }"
+  >
     <slot name="header" />
     <div
       data-player-layout="lyric"
-      class="lyric-area relative flex-1 min-h-0"
-      :style="{
-        '--lp-credit-opacity': '1',
-        '--lp-sub-font-size': lyricSubFontSize,
-        fontWeight: String(settings.lyric.fontWeight),
-        fontFamily: settings.lyric.fontFamily || undefined,
-        '--lyric-font-zh': settings.lyric.fontFamilyChinese || undefined,
-        '--lyric-font-ja': settings.lyric.fontFamilyJapanese || undefined,
-        '--lyric-font-ko': settings.lyric.fontFamilyKorean || undefined,
-        '--lyric-font-latin': settings.lyric.fontFamilyLatin || undefined,
-        mixBlendMode: settings.lyric.lyricBlendMode,
-      }"
+      class="relative flex-1 min-h-0"
+      :class="settings.lyric.engine !== 'folia' ? 'lyric-area' : ''"
+      :style="
+        settings.lyric.engine === 'folia'
+          ? undefined
+          : {
+              '--lp-credit-opacity': '1',
+              '--lp-sub-font-size': lyricSubFontSize,
+              fontWeight: String(settings.lyric.fontWeight),
+              fontFamily: settings.lyric.fontFamily || undefined,
+              '--lyric-font-zh': settings.lyric.fontFamilyChinese || undefined,
+              '--lyric-font-ja': settings.lyric.fontFamilyJapanese || undefined,
+              '--lyric-font-ko': settings.lyric.fontFamilyKorean || undefined,
+              '--lyric-font-latin': settings.lyric.fontFamilyLatin || undefined,
+              mixBlendMode: settings.lyric.lyricBlendMode,
+            }
+      "
     >
       <Lyrics
         v-if="lyricMounted && hasLyric"

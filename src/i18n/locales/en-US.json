@@ -1267,7 +1267,28 @@
     },
     "lyricEngine": {
       "physics": "Default",
-      "amll": "AMLL"
+      "amll": "AMLL",
+      "folia": "Folia Animation"
+    },
+    "foliaStyle": {
+      "label": "Folia Animation Style",
+      "description": "Select visual animation preset for Folia lyric engine",
+      "sonnet": "Sonnet Verse",
+      "tempera": "Tempera Paint",
+      "lumiere": "Lumiere Beam",
+      "classic": "Classic Flow",
+      "cadenza": "Cadenza Focus",
+      "partita": "Partita Steps",
+      "fume": "Fume Mist",
+      "tilt": "Tilt Motion",
+      "claddagh": "Claddagh Ring",
+      "monet": "Monet Glow",
+      "pendolo": "Pendolo Clock",
+      "cappella": "Cappella Choir",
+      "diorama": "Diorama 3D",
+      "nebbia": "Nebbia Window",
+      "hanabi": "Hanabi Spark",
+      "still": "Still Minimal"
     },
     "confirm": {
       "highResourceTitle": "Resource-Intensive Feature",

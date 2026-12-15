@@ -1,0 +1,31 @@
+export type BeatEffectSource = "beats" | "stems";
+export interface BeatEffectDef {
+  id: string;
+  source?: BeatEffectSource;
+}
+export const BEAT_EFFECT_IDS = [] as const;
+export const BEAT_EFFECT_STRENGTH_MAX = 2;
+export const smartBeatActive = (): boolean => false;
+export const smartBeatMayAnalyse = (): boolean => false;
+export const isBeatEffectLive = (): boolean => false;
+export const resolveBeatEffectSetting = <T>(_id: string, fallback?: T): T => fallback as T;
+export const resolveBeatEffectPartStrength = (): number => 0;
+export const offeredBeatEffects = () => [];
+export const getBeatFxHeard = () => ({ key: 0, gain: 0, isBeat: false, isDownbeat: false });
+export const readBeatFxTuning = () => ({});
+export const getBeatEffectStrength = () => 0;
+export const isBeatFxReady = () => false;
+export const getBeatFxEvents = () => [];
+export const getBeatFxIntensities = () => ({});
+export const getBeatFxRotationSign = () => 1;
+export const getBeatFxTrackScale = () => 1;
+export const getBeatFxFiredCounts = () => ({});
+export const getBeatFxLastBeat = () => 0;
+export const getBeatFxLastDownbeat = () => 0;
+export const getBeatFxBeatPeriod = () => 0.5;
+export const isBeatFxHearing = () => false;
+export type BeatFxEvent = Record<string, unknown>;
+export const BEAT_FX_WEAK_BEAT_FLOOR = 0.35;
+export const resolveBeatFxAccentGain = () => 1;
+export const beatEffectPartId = (id: string, part: string): string => `${id}:${part}`;
+export const isBeatEffectPlaying = (): boolean => false;

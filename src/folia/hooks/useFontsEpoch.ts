@@ -1,0 +1,1 @@
+export { useFontsEpoch } from "./useReducedMotionFor";

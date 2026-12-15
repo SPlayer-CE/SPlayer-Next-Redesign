@@ -36,6 +36,7 @@ const activeEngineRef = ref<LyricEngineInstance | null>(null);
 /** 歌词引擎按需加载 */
 const AMLLLyrics = defineAsyncComponent(() => import("./AMLLLyrics.vue"));
 const DefaultLyrics = defineAsyncComponent(() => import("./DefaultLyrics.vue"));
+const FoliaLyrics = defineAsyncComponent(() => import("@/folia/FoliaReactHost.vue"));
 
 const springConfig = computed(() => ({
   mass: settings.lyric.springMass,
@@ -87,6 +88,22 @@ defineExpose({
       </slot>
     </template>
   </AMLLLyrics>
+  <FoliaLyrics
+    v-else-if="settings.lyric.engine === 'folia'"
+    ref="activeEngineRef"
+    :lyric-lines="props.lyricLines"
+    :initial-time="props.initialTime"
+    :playing="props.playing"
+    :folia-style="settings.lyric.foliaStyle"
+    :align-position="settings.lyric.alignPosition"
+    :show-translation="settings.lyric.showTranslation"
+    :show-romanization="settings.lyric.showRomanization"
+    :inactive-alpha="settings.lyric.inactiveAlpha"
+    :hide-passed-lines="settings.lyric.hidePassedLines"
+    :enable-blur="settings.lyric.enableBlur"
+    @seek="emit('seek', $event)"
+    @ready="emit('ready')"
+  />
   <DefaultLyrics
     v-else
     ref="activeEngineRef"

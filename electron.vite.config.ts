@@ -3,6 +3,7 @@ import { execSync } from "child_process";
 import { defineConfig } from "electron-vite";
 import UnoCSS from "unocss/vite";
 import vue from "@vitejs/plugin-vue";
+import react from "@vitejs/plugin-react";
 import AutoImport from "unplugin-auto-import/vite";
 import Icons from "unplugin-icons/vite";
 import IconsResolver from "unplugin-icons/resolver";
@@ -106,6 +107,7 @@ export default defineConfig({
     resolve: {
       alias: {
         "@": resolve("src"),
+        "@folia": resolve(__dirname, "src/folia"),
         "@shared": resolve(__dirname, "shared"),
         "@windows": resolve(__dirname, "windows"),
         "@root": resolve(__dirname),
@@ -113,9 +115,11 @@ export default defineConfig({
     },
     plugins: [
       vue(),
+      react({ include: /src[/\\]folia[/\\].*\.(jsx|tsx)$/ }),
       UnoCSS(),
       AutoImport({
         imports: ["vue", "pinia", "vue-router", "@vueuse/core", "vue-i18n"],
+        exclude: [/[/\\]src[/\\]folia[/\\]/],
         eslintrc: {
           enabled: true,
           filepath: "./auto-eslint.mjs",

@@ -18,6 +18,7 @@ import FoliaPartitaLayout from "./layouts/folia/FoliaPartitaLayout.vue";
 import FoliaPendoloLayout from "./layouts/folia/FoliaPendoloLayout.vue";
 import FoliaNebbiaLayout from "./layouts/folia/FoliaNebbiaLayout.vue";
 import FoliaDioramaLayout from "./layouts/folia/FoliaDioramaLayout.vue";
+import FoliaVisualizerStage from "./layouts/folia/FoliaVisualizerStage.vue";
 
 /** 布局设置与布局组件的对应关系 */
 const LAYOUTS: Record<PlayerLayout, Component> = {
@@ -192,7 +193,8 @@ provide(fullPlayerContextKey, {
           v-if="isPlayerExpanded && visualizerMounted && settings.player.enableSpectrum"
           :show="isPlaying && immersive"
         />
-        <component :is="LAYOUTS[layout]" />
+        <FoliaVisualizerStage v-if="settings.lyric.engine === 'folia'" />
+        <component :is="LAYOUTS[layout]" v-else />
       </div>
     </Transition>
   </Teleport>

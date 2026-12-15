@@ -80,6 +80,7 @@ const selectLayout = (layout: PlayerLayout): void => {
         <template #icon><IconLucideHeadphones /></template>
       </SButton>
       <SPopover
+        v-if="settings.lyric.engine !== 'folia'"
         v-model:open="layoutPopoverOpen"
         trigger="click"
         side="bottom"

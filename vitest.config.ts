@@ -1,4 +1,5 @@
 import { fileURLToPath, URL } from "node:url";
+import react from "@vitejs/plugin-react";
 import vue from "@vitejs/plugin-vue";
 import Icons from "unplugin-icons/vite";
 import AutoImport from "unplugin-auto-import/vite";
@@ -17,6 +18,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
+      "@folia": fileURLToPath(new URL("./src/folia", import.meta.url)),
       "@main": fileURLToPath(new URL("./electron/main", import.meta.url)),
       "@shared": fileURLToPath(new URL("./shared", import.meta.url)),
       "@windows": fileURLToPath(new URL("./windows", import.meta.url)),
@@ -25,8 +27,10 @@ export default defineConfig({
   },
   plugins: [
     vue(),
+    react({ include: /src[/\\]folia[/\\].*\.(jsx|tsx)$/ }),
     Icons({ compiler: "vue3" }),
     AutoImport({
+      exclude: [/[/\\]src[/\\]folia[/\\]/],
       imports: ["vue", "pinia", "vue-router", "@vueuse/core", "vue-i18n"],
     }),
   ],
