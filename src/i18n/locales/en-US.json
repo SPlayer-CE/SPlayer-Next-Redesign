@@ -839,6 +839,7 @@
       "desktopLyric": "Desktop Lyric",
       "dynamicIsland": "Dynamic Island Lyric",
       "taskbarLyric": "Taskbar Lyric",
+      "menuBarLyric": "Menu Bar Lyric",
       "theme": "Theme",
       "appearanceStyle": "Appearance Style",
       "layout": "Layout",
@@ -1650,6 +1651,44 @@
     "taskbarLyricWordByWord": {
       "label": "Word by Word",
       "description": "Render highlight progress per word"
+    },
+    "menuBarLyricEnabled": {
+      "label": "Enable Menu Bar Lyric",
+      "description": "Display word-by-word lyrics and playback controls in the macOS menu bar"
+    },
+    "menuBarLyricAutoWidth": {
+      "label": "Auto Width",
+      "description": "Fit width to the current lyric line up to the configured width limit"
+    },
+    "menuBarLyricWidth": {
+      "label": "Display Width",
+      "description": "Width or maximum width of the menu bar lyric area (constrained by notch space)"
+    },
+    "menuBarLyricFontSize": {
+      "label": "Font Size",
+      "description": "Font size for menu bar lyrics"
+    },
+    "menuBarLyricAlignment": {
+      "label": "Lyric Alignment",
+      "description": "Horizontal alignment of lyrics in the menu bar area",
+      "left": "Left",
+      "center": "Center",
+      "right": "Right"
+    },
+    "menuBarLyricIconPosition": {
+      "label": "Icon Position",
+      "description": "Position of the music note icon",
+      "left": "Left of lyric",
+      "right": "Right of lyric",
+      "hidden": "Hidden"
+    },
+    "menuBarLyricWordByWord": {
+      "label": "Word by Word",
+      "description": "Enable sweep highlight when word-level timestamps are available"
+    },
+    "menuBarLyricShowControls": {
+      "label": "Persistent Controls",
+      "description": "Keep previous, play/pause, next, and like buttons visible in the menu bar"
     },
     "playerBgType": {
       "label": "Background Style",

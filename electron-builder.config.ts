@@ -147,7 +147,14 @@ const config: Configuration = {
     darkModeSupport: true,
     category: "public.app-category.music",
     entitlementsInherit: "public/entitlements.mac.plist",
-    extraResources: [{ from: "resources/mac", to: ".", filter: ["*.lproj/InfoPlist.strings"] }],
+    extraResources: [
+      { from: "resources/mac", to: ".", filter: ["*.lproj/InfoPlist.strings"] },
+      {
+        from: "native/menubar-lyric/.build/release",
+        to: "bin",
+        filter: ["SPlayerMenuBarLyric"],
+      },
+    ],
     extendInfo: {
       NSCameraUsageDescription: "Application requests access to the device's camera.",
       NSMicrophoneUsageDescription: "Use the microphone to identify music playing nearby.",

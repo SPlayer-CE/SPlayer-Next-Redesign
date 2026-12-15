@@ -839,6 +839,7 @@
       "desktopLyric": "桌面歌词",
       "dynamicIsland": "灵动岛歌词",
       "taskbarLyric": "任务栏歌词",
+      "menuBarLyric": "菜单栏歌词",
       "theme": "主题与颜色",
       "appearanceStyle": "外观风格",
       "layout": "布局",
@@ -1650,6 +1651,44 @@
     "taskbarLyricWordByWord": {
       "label": "逐字高亮",
       "description": "按单词进度逐字渲染高亮"
+    },
+    "menuBarLyricEnabled": {
+      "label": "启用菜单栏歌词",
+      "description": "在 macOS 菜单栏状态栏中显示逐字高亮歌词与快捷播放控制"
+    },
+    "menuBarLyricAutoWidth": {
+      "label": "自动宽度",
+      "description": "按当前歌词长度自适应调整宽度，并以展示宽度作为上限"
+    },
+    "menuBarLyricWidth": {
+      "label": "展示宽度",
+      "description": "设置菜单栏歌词区域宽度或自动宽度上限（受刘海屏可用空间约束）"
+    },
+    "menuBarLyricFontSize": {
+      "label": "字号",
+      "description": "菜单栏歌词字体大小"
+    },
+    "menuBarLyricAlignment": {
+      "label": "歌词对齐",
+      "description": "选择菜单栏歌词在可用区域内的水平对齐方式",
+      "left": "靠左",
+      "center": "居中",
+      "right": "靠右"
+    },
+    "menuBarLyricIconPosition": {
+      "label": "图标位置",
+      "description": "设置音符图标的显示位置",
+      "left": "歌词左侧",
+      "right": "歌词右侧",
+      "hidden": "不显示"
+    },
+    "menuBarLyricWordByWord": {
+      "label": "逐字高亮",
+      "description": "仅对带有逐字时间戳的歌词启用扫光高亮"
+    },
+    "menuBarLyricShowControls": {
+      "label": "菜单栏常驻操控",
+      "description": "在歌词右侧常驻显示上一首、播放/暂停、下一首与红心按钮"
     },
     "playerBgType": {
       "label": "背景样式",

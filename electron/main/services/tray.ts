@@ -1,7 +1,7 @@
 import { app, Menu, MenuItemConstructorOptions, nativeTheme, Tray } from "electron";
 import type { RepeatMode, ShuffleMode } from "@shared/types/player";
 import { sendToMain } from "@main/utils/broadcast";
-import { appName, isWin } from "@main/utils/config";
+import { appName, isMac, isWin } from "@main/utils/config";
 import { loadIcon, loadThemedIcon } from "@main/utils/icon";
 import { t } from "@main/utils/i18n";
 import { trayLog } from "@main/utils/logger";
@@ -11,6 +11,7 @@ import {
   toggleTaskbarLyricWindow,
   focusMainWindow,
 } from "@main/window";
+import { toggleMenuBarLyric } from "@main/services/menuBarLyric";
 
 type PlayState = "playing" | "paused";
 
@@ -23,6 +24,7 @@ let shuffleMode: ShuffleMode = "off";
 let desktopLyricOpen = false;
 let dynamicIslandOpen = false;
 let taskbarLyricOpen = false;
+let menuBarLyricOpen = false;
 
 const repeatLabel = (mode: RepeatMode): string =>
   ({ list: t("repeatList"), one: t("repeatOne") })[mode];
@@ -126,6 +128,16 @@ const buildMenu = (): Menu => {
             label: taskbarLyricOpen ? t("closeTaskbarLyric") : t("openTaskbarLyric"),
             icon: menuIcon("lyric"),
             click: () => toggleTaskbarLyricWindow(),
+          },
+        ]
+      : []),
+    // macOS 菜单栏歌词
+    ...(isMac
+      ? [
+          {
+            label: menuBarLyricOpen ? t("closeMenuBarLyric") : t("openMenuBarLyric"),
+            icon: menuIcon("lyric"),
+            click: () => toggleMenuBarLyric(),
           },
         ]
       : []),
@@ -233,6 +245,14 @@ export const setTrayTaskbarLyric = (open: boolean): void => {
   if (!isWin) return;
   if (taskbarLyricOpen === open) return;
   taskbarLyricOpen = open;
+  refreshTray();
+};
+
+/** 更新 macOS 菜单栏歌词菜单项状态 */
+export const setTrayMenuBarLyric = (open: boolean): void => {
+  if (!isMac) return;
+  if (menuBarLyricOpen === open) return;
+  menuBarLyricOpen = open;
   refreshTray();
 };
 

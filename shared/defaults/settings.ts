@@ -99,6 +99,16 @@ export const defaultSystemConfig: SystemConfig = {
     fontWeight: 400,
     fontFamily: "",
   },
+  menuBarLyric: {
+    enabled: false,
+    width: 287,
+    autoWidth: false,
+    fontSize: 13,
+    alignment: "left",
+    iconPosition: "left",
+    wordByWord: true,
+    showControls: true,
+  },
   lyric: {
     enableOnlineTTMLLyric: false,
     amllDbServer: "",

@@ -392,6 +392,78 @@ const taskbarLyricSection: SettingSection = {
   ],
 };
 
+const menuBarLyricSection: SettingSection = {
+  id: "menuBarLyric",
+  items: [
+    {
+      key: "menuBarLyricEnabled",
+      type: "switch",
+      binding: { store: "settings", path: "system.menuBarLyric.enabled" },
+      defaultValue: false,
+    },
+    {
+      key: "menuBarLyricAutoWidth",
+      type: "switch",
+      binding: { store: "settings", path: "system.menuBarLyric.autoWidth" },
+      defaultValue: false,
+    },
+    {
+      key: "menuBarLyricWidth",
+      type: "slider",
+      binding: { store: "settings", path: "system.menuBarLyric.width" },
+      min: 100,
+      max: 600,
+      step: 10,
+      defaultValue: 287,
+      unit: "px",
+    },
+    {
+      key: "menuBarLyricFontSize",
+      type: "slider",
+      binding: { store: "settings", path: "system.menuBarLyric.fontSize" },
+      min: 11,
+      max: 16,
+      step: 1,
+      defaultValue: 13,
+      unit: "pt",
+    },
+    {
+      key: "menuBarLyricAlignment",
+      type: "select",
+      binding: { store: "settings", path: "system.menuBarLyric.alignment" },
+      options: [
+        { value: "left", labelKey: "settings.menuBarLyricAlignment.left" },
+        { value: "center", labelKey: "settings.menuBarLyricAlignment.center" },
+        { value: "right", labelKey: "settings.menuBarLyricAlignment.right" },
+      ],
+      defaultValue: "left",
+    },
+    {
+      key: "menuBarLyricIconPosition",
+      type: "select",
+      binding: { store: "settings", path: "system.menuBarLyric.iconPosition" },
+      options: [
+        { value: "left", labelKey: "settings.menuBarLyricIconPosition.left" },
+        { value: "right", labelKey: "settings.menuBarLyricIconPosition.right" },
+        { value: "hidden", labelKey: "settings.menuBarLyricIconPosition.hidden" },
+      ],
+      defaultValue: "left",
+    },
+    {
+      key: "menuBarLyricWordByWord",
+      type: "switch",
+      binding: { store: "settings", path: "system.menuBarLyric.wordByWord" },
+      defaultValue: true,
+    },
+    {
+      key: "menuBarLyricShowControls",
+      type: "switch",
+      binding: { store: "settings", path: "system.menuBarLyric.showControls" },
+      defaultValue: true,
+    },
+  ],
+};
+
 const externalLyricCategory: SettingCategory = {
   id: "externalLyric",
   icon: IconLucideMonitor,
@@ -400,6 +472,8 @@ const externalLyricCategory: SettingCategory = {
     dynamicIslandSection,
     // taskbarLyric 仅 Windows 可用
     ...(navigator.platform.startsWith("Win") ? [taskbarLyricSection] : []),
+    // menuBarLyric 仅 macOS 可用
+    ...(isMac ? [menuBarLyricSection] : []),
   ],
 };
 

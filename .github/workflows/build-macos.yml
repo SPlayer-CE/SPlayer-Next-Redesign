@@ -58,6 +58,9 @@ jobs:
           pnpm install --frozen-lockfile
       - name: Verify JavaScript and IPC
         run: pnpm test
+      - name: Build macOS menu bar lyric helper
+        shell: bash
+        run: swift build --package-path native/menubar-lyric -c release
       # 原生模块在各自架构 runner 编译，不能复用 Windows 的 .node 文件。
       - name: Build application
         if: ${{ !inputs.package_installers }}

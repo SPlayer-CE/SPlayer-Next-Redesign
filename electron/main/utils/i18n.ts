@@ -17,6 +17,8 @@ interface MainMessages {
   closeDynamicIsland: string;
   openTaskbarLyric: string;
   closeTaskbarLyric: string;
+  openMenuBarLyric: string;
+  closeMenuBarLyric: string;
   loginNetease: string;
   quit: string;
 }
@@ -39,6 +41,8 @@ const messages: Record<LocaleCode, MainMessages> = {
     closeDynamicIsland: "关闭灵动岛",
     openTaskbarLyric: "开启任务栏歌词",
     closeTaskbarLyric: "关闭任务栏歌词",
+    openMenuBarLyric: "开启菜单栏歌词",
+    closeMenuBarLyric: "关闭菜单栏歌词",
     loginNetease: "登录 NCM",
     quit: "退出",
   },
@@ -59,6 +63,8 @@ const messages: Record<LocaleCode, MainMessages> = {
     closeDynamicIsland: "Close Dynamic Island",
     openTaskbarLyric: "Open Taskbar Lyric",
     closeTaskbarLyric: "Close Taskbar Lyric",
+    openMenuBarLyric: "Open Menu Bar Lyric",
+    closeMenuBarLyric: "Close Menu Bar Lyric",
     loginNetease: "Log in to NCM",
     quit: "Quit",
   },

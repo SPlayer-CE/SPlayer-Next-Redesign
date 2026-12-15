@@ -32,7 +32,8 @@ import {
   applyTaskbarLyricLayout,
 } from "@main/window";
 import { broadcast } from "@main/utils/broadcast";
-import { isWin } from "@main/utils/config";
+import { isMac, isWin } from "@main/utils/config";
+import { syncMenuBarLyricConfig } from "@main/services/menuBarLyric";
 import { startServer, stopServer } from "@main/server";
 import { startMcpServer, stopMcpServer } from "@main/services/mcp/http";
 import { setOrpheusProtocolRegistered } from "@main/services/orpheus";
@@ -183,6 +184,10 @@ const applyConfigChange = (
   // 任务栏歌词配置变更广播到所有窗口（仅 Windows）
   if (isWin && keyPath.startsWith("taskbarLyric.")) {
     broadcast("taskbarLyric:configChange", store.get("taskbarLyric"));
+  }
+  // macOS 菜单栏歌词配置或语言变更同步到 Helper
+  if (isMac && (keyPath.startsWith("menuBarLyric.") || keyPath === "general.language")) {
+    syncMenuBarLyricConfig();
   }
 };
 

@@ -26,6 +26,7 @@ import { init as initSongCache } from "@main/services/songCache";
 import { init as initDownload } from "@main/services/downloadManager";
 import { pluginRegistry } from "@main/plugins/registry";
 import { init as initPlaybackBridge } from "@main/plugins/playbackBridge";
+import { initMenuBarLyric, shutdownMenuBarLyric } from "@main/services/menuBarLyric";
 import {
   registerCacheScheme,
   handleCacheProtocol,
@@ -178,6 +179,8 @@ export const initApp = (): void => {
     initPlaybackBridge();
     // 恢复歌词相关窗口
     restoreLyricWindows();
+    // 初始化 macOS 菜单栏歌词
+    initMenuBarLyric();
     // 注册全局快捷键
     initGlobalHotkey();
     initUpdater();
@@ -197,6 +200,7 @@ export const initApp = (): void => {
   });
   initAppLifecycle();
   app.on("before-quit", () => {
+    shutdownMenuBarLyric();
     socialService.stopAll();
     togetherService.stop();
     clearSocialNotifications();

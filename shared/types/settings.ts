@@ -229,6 +229,32 @@ export interface TaskbarLyricSettings {
   fontFamily: string;
 }
 
+/** 菜单栏歌词水平对齐方式（仅 macOS） */
+export type MenuBarLyricAlignment = "left" | "center" | "right";
+
+/** 菜单栏歌词图标位置（仅 macOS） */
+export type MenuBarLyricIconPosition = "left" | "right" | "hidden";
+
+/** 菜单栏歌词配置（仅 macOS） */
+export interface MenuBarLyricSettings {
+  /** 是否开启菜单栏歌词 */
+  enabled: boolean;
+  /** 展示宽度（逻辑像素，100-600） */
+  width: number;
+  /** 自动宽度：开启时按当前歌词长度自适应，并以 width 作为上限 */
+  autoWidth: boolean;
+  /** 字号（pt，11-16） */
+  fontSize: number;
+  /** 歌词对齐方式 */
+  alignment: MenuBarLyricAlignment;
+  /** 音符图标位置 */
+  iconPosition: MenuBarLyricIconPosition;
+  /** 逐字高亮（仅对带逐字时间的歌词生效） */
+  wordByWord: boolean;
+  /** 常驻上一首 / 播放·暂停 / 下一首控制按钮 */
+  showControls: boolean;
+}
+
 /** 音乐库配置 */
 export interface LibrarySettings {
   /** 扫描目录列表 */
@@ -464,6 +490,8 @@ export interface SystemConfig {
   dynamicIsland: DynamicIslandSettings;
   /** 任务栏歌词配置（仅 Windows） */
   taskbarLyric: TaskbarLyricSettings;
+  /** 菜单栏歌词配置（仅 macOS） */
+  menuBarLyric: MenuBarLyricSettings;
   /** 在线歌词服务配置 */
   lyric: OnlineLyricSettings;
   /** 本地歌词配置 */
