@@ -12,6 +12,7 @@ const LAYOUT_OPTIONS: { value: PlayerLayout; labelKey: string }[] = [
   { value: "fullCover", labelKey: "settings.playerLayout.fullCover" },
   { value: "fullLyric", labelKey: "settings.playerLayout.fullLyric" },
   { value: "apple", labelKey: "settings.playerLayout.apple" },
+  { value: "spam", labelKey: "settings.playerLayout.spam" },
 ];
 
 const { t } = useI18n();
@@ -125,7 +126,7 @@ const selectLayout = (layout: PlayerLayout): void => {
                   class="layout-preview-cover absolute inset-y-0 left-0 w-[60%] bg-cover/45"
                 />
                 <span
-                  v-else-if="option.value === 'apple'"
+                  v-else-if="option.value === 'apple' || option.value === 'spam'"
                   class="absolute left-[14%] top-1/2 -translate-y-1/2 w-[24%] flex flex-col gap-1"
                 >
                   <span class="w-full aspect-square rounded-sm bg-cover/45" />

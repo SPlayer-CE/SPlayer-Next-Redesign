@@ -416,3 +416,91 @@ html[data-reduced-motion] .lg-spring-press:not(:disabled):hover,
 html[data-reduced-motion] .lg-spring-press:not(:disabled):active {
   transform: none;
 }
+
+/* ============================================================================
+ * 经典磨砂风格覆盖（Classic / MiaowCham 风格）
+ * 当 html[data-ui-style="classic"] 激活时，关闭折射滤镜与液态高光折痕，
+ * 切换为柔和通透的经典亚克力磨砂质感。
+ * ============================================================================ */
+
+html[data-ui-style="classic"] .lg-glass-panel,
+html[data-ui-style="classic"] .glass-panel,
+html[data-ui-style="classic"] .lg-glass-elevated,
+html[data-ui-style="classic"] .glass-elevated {
+  background-color: rgb(var(--s-surface-panel) / 0.78);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid rgb(var(--s-on-surface) / 0.08);
+  box-shadow: 0 8px 32px rgb(0 0 0 / 0.08);
+}
+
+html.dark[data-ui-style="classic"] .lg-glass-panel,
+html.dark[data-ui-style="classic"] .glass-panel,
+html.dark[data-ui-style="classic"] .lg-glass-elevated,
+html.dark[data-ui-style="classic"] .glass-elevated {
+  background-color: rgb(var(--s-surface-panel) / 0.72);
+  border-color: rgb(255 255 255 / 0.1);
+  box-shadow: 0 12px 36px rgb(0 0 0 / 0.36);
+}
+
+html[data-ui-style="classic"] .lg-glass-clear,
+html[data-ui-style="classic"] .glass-clear {
+  background-color: rgb(var(--s-surface) / 0.65);
+  backdrop-filter: blur(16px) saturate(130%);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+  border: 1px solid rgb(var(--s-on-surface) / 0.08);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.06);
+}
+
+html[data-ui-style="classic"] .lg-menu-surface {
+  background-color: rgb(var(--s-surface-panel) / 0.88);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  border: 1px solid rgb(var(--s-on-surface) / 0.1);
+  box-shadow: 0 12px 36px rgb(0 0 0 / 0.14);
+}
+
+html[data-ui-style="classic"] .lg-menu-surface::before,
+html[data-ui-style="classic"] .lg-rim::before,
+html[data-ui-style="classic"] .lg-glow-surface::after {
+  display: none;
+}
+
+html[data-ui-style="classic"] .lg-button-glass,
+html[data-ui-style="classic"] .lg-button-ghost-glass:not(:disabled):hover,
+html[data-ui-style="classic"] .lg-button-ghost-glass:not(:disabled):active {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: none;
+}
+
+html[data-ui-style="classic"] .lg-tab-lens-body {
+  background-color: rgb(var(--s-primary) / 0.14);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid rgb(var(--s-primary) / 0.24);
+  box-shadow: inset 3px 0 0 0 rgb(var(--s-primary));
+}
+
+html[data-ui-style="classic"] .lg-glass-pill {
+  background-color: rgb(var(--s-surface-panel) / 0.72);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  border: 1px solid rgb(var(--s-on-surface) / 0.08);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.16);
+}
+
+html[data-ui-style="classic"] .lg-switch-thumb--lens,
+html[data-ui-style="classic"] .lg-slider-thumb--lens {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html[data-ui-style="classic"] .settings-top-fade {
+  opacity: 1;
+  background: linear-gradient(
+    to bottom,
+    rgb(var(--s-surface-panel) / 0.86) 0%,
+    rgb(var(--s-surface-panel) / 0) 100%
+  );
+}

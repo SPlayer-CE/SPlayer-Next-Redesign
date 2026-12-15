@@ -3,6 +3,7 @@ import { useSettingsDialog } from "@/settings/useSettingsDialog";
 import { useWindowControls } from "@/composables/useWindowControls";
 import { useThemeStore } from "@/stores/theme";
 import { useUpdateStore } from "@/stores/update";
+import { useSettingsStore } from "@/stores/settings";
 import type { DropdownMenuItem } from "@/components/ui/SDropdownMenu.vue";
 import IconSun from "~icons/lucide/sun";
 import IconMoon from "~icons/lucide/moon";
@@ -17,6 +18,8 @@ const { t } = useI18n();
 const { show: showSettings } = useSettingsDialog();
 const theme = useThemeStore();
 const update = useUpdateStore();
+const settings = useSettingsStore();
+const isMiaowCham = computed(() => settings.appearance.uiStyle === "classic");
 const { isBorderless } = useWindowControls();
 
 /** 界面缩放弹窗开关 */
@@ -98,7 +101,7 @@ const onMenuSelect = (key: string): void => {
     <div class="flex-1 h-full min-w-4" />
     <!-- 右侧 -->
     <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-      <NavUser />
+      <NavUser v-if="!isMiaowCham" />
       <SDropdownMenu :items="menuItems" @select="onMenuSelect">
         <template #trigger>
           <SButton class="app-no-drag shrink-0" variant="tertiary" circle :size="40">

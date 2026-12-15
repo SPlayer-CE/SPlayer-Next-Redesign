@@ -107,6 +107,7 @@ export const useSettingsStore = defineStore(
 
     /** 外观 */
     const appearance = reactive<AppearanceSettings>({
+      uiStyle: "liquid-glass",
       layoutMode: "floating",
       songListStyle: "comfortable",
       routeTransition: "fade",
@@ -128,6 +129,24 @@ export const useSettingsStore = defineStore(
       fontFamily: "",
       showPerformanceMonitor: false,
     });
+
+    watch(
+      () => appearance.uiStyle,
+      (val, prev) => {
+        if (typeof document !== "undefined") {
+          document.documentElement.setAttribute("data-ui-style", val);
+        }
+        // 切换为 MiaowCham 布局风格时联动切换 SPAM 全屏播放器，切回默认风格时恢复经典播放器
+        if (prev && val !== prev) {
+          if (val === "classic" && player.layout === "classic") {
+            player.layout = "spam";
+          } else if (val === "liquid-glass" && player.layout === "spam") {
+            player.layout = "classic";
+          }
+        }
+      },
+      { immediate: true },
+    );
 
     const systemMotion = usePreferredReducedMotion();
     const reducedMotion = computed(
@@ -489,6 +508,9 @@ export const useSettingsStore = defineStore(
         appearance.sidebarNavGroups = reconcileNavGroups(appearance.sidebarNavGroups ?? []);
         appearance.sidebarHiddenKeys = reconcileHiddenKeys(appearance.sidebarHiddenKeys ?? []);
         appearance.sidebarPlaylistOrder = reconcilePlaylistOrder(appearance.sidebarPlaylistOrder);
+        if (!["liquid-glass", "classic"].includes(appearance.uiStyle)) {
+          appearance.uiStyle = "liquid-glass";
+        }
         if (!["mesh", "isolation", "titanium"].includes(player.playerBgRenderer)) {
           player.playerBgRenderer = "mesh";
         }

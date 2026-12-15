@@ -15,7 +15,10 @@ export type PlayerBgType = "blur" | "solid" | "animation";
 /** 流体背景渲染引擎 */
 export type PlayerBgRenderer = "mesh" | "isolation" | "titanium";
 /** 全屏播放器布局 */
-export type PlayerLayout = "classic" | "fullCover" | "fullLyric" | "apple";
+export type PlayerLayout = "classic" | "fullCover" | "fullLyric" | "apple" | "spam";
+
+/** 界面视觉风格 */
+export type UiStyle = "liquid-glass" | "classic";
 
 /**
  * 歌曲播放时间显示格式
@@ -320,6 +323,8 @@ export interface PlayerSettings {
 
 /** 外观设置 */
 export interface AppearanceSettings {
+  /** 界面视觉风格 */
+  uiStyle: UiStyle;
   /** 布局模式 */
   layoutMode: LayoutMode;
   /** 歌曲列表样式 */

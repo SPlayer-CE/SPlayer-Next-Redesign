@@ -40,6 +40,7 @@ watch(
 );
 
 const { appearance } = settings;
+const isMiaowCham = computed(() => appearance.uiStyle === "classic");
 
 /** 路由切换动效 */
 const routeTransitionName = computed(() => {
@@ -116,6 +117,9 @@ onBeforeUnmount(() => {
 
 /** 侧边栏样式 */
 const sidebarClass = computed(() => {
+  if (isMiaowCham.value) {
+    return "bg-surface-panel/75 backdrop-blur-xl border-y-0 border-l-0 border-r border-r-solid border-r-on-surface/8";
+  }
   const classes: string[] = [];
   if (appearance.layoutMode === "floating") {
     classes.push("ml-3 mt-3 mb-3 rounded-2xl glass-panel");
@@ -128,13 +132,16 @@ const sidebarClass = computed(() => {
 
 /** 主界面底部边距 */
 const mainMarginClass = computed(() =>
-  showPlayerBar.value && appearance.layoutMode !== "floating" ? "mb-20" : "",
+  !isMiaowCham.value && showPlayerBar.value && appearance.layoutMode !== "floating" ? "mb-20" : "",
 );
 
 /** 外层播放条样式 */
 const playerBarWrapperClass = computed(() => {
   const base = "fixed bottom-0 z-50 transition-[left] duration-300 pointer-events-none";
   const collapsed = sidebarCollapsed.value;
+  if (isMiaowCham.value) {
+    return `${base} ${collapsed ? "left-16" : "left-60"} right-0 px-6 pb-5`;
+  }
   switch (appearance.layoutMode) {
     case "sidebar-full":
       return `${base} ${collapsed ? "left-16" : "left-60"} right-0`;
@@ -149,6 +156,9 @@ const playerBarWrapperClass = computed(() => {
 const playerBarInnerClass = computed(() => {
   // 禁用底部播放栏交互
   const base = isPlayerExpanded.value ? "pointer-events-none" : "pointer-events-auto";
+  if (isMiaowCham.value) {
+    return `${base} mx-auto max-w-3xl rounded-2xl border border-on-surface/10 bg-surface-panel/85 backdrop-blur-2xl shadow-[0_14px_36px_rgba(0,0,0,0.28)]`;
+  }
   switch (appearance.layoutMode) {
     case "floating":
       return `${base} mx-auto max-w-4xl glass-clear lg-glow-surface rounded-full`;
@@ -170,7 +180,8 @@ const playerBarInnerClass = computed(() => {
       class="shrink-0 overflow-y-auto z-10 transition-[width,margin] duration-300"
       :class="[sidebarCollapsed ? 'w-16' : 'w-60', sidebarClass]"
     >
-      <SideBar />
+      <MiaowChamSideBar v-if="isMiaowCham" />
+      <SideBar v-else />
     </aside>
 
     <!-- 右侧主区域 -->
@@ -206,7 +217,10 @@ const playerBarInnerClass = computed(() => {
     leave-to-class="translate-y-full"
   >
     <div v-if="showPlayerBar" :class="playerBarWrapperClass">
-      <footer v-liquid-glow="appearance.layoutMode === 'floating'" :class="playerBarInnerClass">
+      <footer
+        v-liquid-glow="!isMiaowCham && appearance.layoutMode === 'floating'"
+        :class="playerBarInnerClass"
+      >
         <PlayerBar />
       </footer>
     </div>

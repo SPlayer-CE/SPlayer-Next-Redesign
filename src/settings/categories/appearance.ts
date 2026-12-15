@@ -128,6 +128,16 @@ const appearanceCategory: SettingCategory = {
       id: "layout",
       items: [
         {
+          key: "uiStyle",
+          type: "select",
+          binding: { store: "settings", path: "appearance.uiStyle" },
+          options: [
+            { value: "liquid-glass", labelKey: "settings.uiStyle.liquidGlass" },
+            { value: "classic", labelKey: "settings.uiStyle.classic" },
+          ],
+          defaultValue: "liquid-glass",
+        },
+        {
           key: "layoutMode",
           type: "select",
           binding: { store: "settings", path: "appearance.layoutMode" },
@@ -270,6 +280,7 @@ const appearanceCategory: SettingCategory = {
             { value: "fullCover", labelKey: "settings.playerLayout.fullCover" },
             { value: "fullLyric", labelKey: "settings.playerLayout.fullLyric" },
             { value: "apple", labelKey: "settings.playerLayout.apple" },
+            { value: "spam", labelKey: "settings.playerLayout.spam" },
           ],
           defaultValue: "classic",
           // 封面占比与自动居中只作用于经典布局

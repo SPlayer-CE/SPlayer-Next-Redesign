@@ -279,6 +279,31 @@
     }
   },
   "home": {
+    "classic": {
+      "subtitle": "Blending NCM curated picks with your local lossless library",
+      "badgeFallback": "Music ready · Discover your signature sound",
+      "featuredTitle": "Curated For You",
+      "recentTitle": "Recently Played",
+      "recentEmpty": "No playback history yet — pick a track to start listening",
+      "cards": {
+        "dailyTag": "Daily Mix",
+        "dailySource": "NCM + Local",
+        "discoveryTitle": "New Music Discovery",
+        "discoveryDesc": "Tailored from your daily taste and recent listens",
+        "localTag": "Local Picks",
+        "localSource": "Lossless Library",
+        "localTitle": "Timeless Replay",
+        "localDesc": "Shuffle and revisit your local lossless tracks",
+        "radarTag": "Personal Radar",
+        "radarSource": "Smart Radio",
+        "radarTitle": "Late Night Drift",
+        "radarDesc": "Personal FM · Seamless continuous radio mix",
+        "playlistTag": "Curated",
+        "playlistSource": "NCM Playlist",
+        "playlistTitle": "Featured Playlists",
+        "playlistDesc": "Handpicked playlists curated for you"
+      }
+    },
     "greetingLine": "{greeting}, {name}",
     "greeting": {
       "dawn": "Good morning",
@@ -504,6 +529,30 @@
       "modeSettings": "Personal FM Mode",
       "modeTooltip": "FM Mode & Scene",
       "modeSettingsTip": "Select preferred recommendation mode and scene"
+    },
+    "appleMenu": {
+      "downloadSong": "Download Song",
+      "favorite": "Favorite",
+      "unfavorite": "Remove Favorite",
+      "goArtist": "Go to Artist",
+      "goAlbum": "Go to Album",
+      "shareLyric": "Share Lyrics",
+      "lyricSettings": "Lyric Settings",
+      "moreActions": "More Actions",
+      "lyricDisplay": "Lyric Display",
+      "lyrics": "Lyrics",
+      "queue": "Queue",
+      "volume": "Volume",
+      "pause": "Pause",
+      "progress": "Progress"
+    },
+    "lyricActions": {
+      "showTranslation": "Show Translation",
+      "hideTranslation": "Hide Translation",
+      "showPronunciation": "Show Pronunciation",
+      "hidePronunciation": "Hide Pronunciation",
+      "showRuby": "Show Ruby",
+      "hideRuby": "Hide Ruby"
     },
     "lyricOffset": {
       "title": "Lyric Offset",
@@ -1756,7 +1805,8 @@
       "classic": "Classic",
       "fullCover": "Fullscreen Cover",
       "fullLyric": "Fullscreen Lyrics",
-      "apple": "AM Style"
+      "apple": "AM Style",
+      "spam": "SPAM Style"
     },
     "coverLyricRatio": {
       "label": "Cover/Lyrics Ratio",
@@ -1809,6 +1859,12 @@
     "backgroundScale": {
       "label": "Scale",
       "description": "Background image scale factor"
+    },
+    "uiStyle": {
+      "label": "UI & Layout Style",
+      "description": "Switch immediately between default SPlayer Liquid Glass UI and MiaowCham layout style",
+      "liquidGlass": "SPlayer Liquid Glass (Default)",
+      "classic": "MiaowCham Layout"
     },
     "layoutMode": {
       "label": "Layout Mode",

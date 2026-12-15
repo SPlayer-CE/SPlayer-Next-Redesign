@@ -13,7 +13,10 @@ export const useFloatingPlayerBar = () => {
 
   /** 是否处于悬浮播放栏 */
   const isFloatingBar = computed(
-    () => settings.appearance.layoutMode === "floating" && !!media.track,
+    () =>
+      (settings.appearance.layoutMode === "floating" ||
+        settings.appearance.uiStyle === "classic") &&
+      !!media.track,
   );
 
   return { isFloatingBar, PLAYER_BAR_GAP };

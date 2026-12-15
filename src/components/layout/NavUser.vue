@@ -7,6 +7,19 @@ import IconLucideListMusic from "~icons/lucide/list-music";
 import IconLucideDisc3 from "~icons/lucide/disc-3";
 import IconLucideUserRound from "~icons/lucide/user-round";
 
+const props = withDefaults(
+  defineProps<{
+    /** 是否以侧边栏左下角卡片形态展示 */
+    sidebar?: boolean;
+    /** 侧边栏是否折叠 */
+    collapsed?: boolean;
+  }>(),
+  {
+    sidebar: false,
+    collapsed: false,
+  },
+);
+
 const { t } = useI18n();
 const router = useRouter();
 const user = useUserStore();
@@ -83,11 +96,38 @@ const handleLogout = async (): Promise<void> => {
     v-if="user.isLoggedIn"
     v-model:open="popoverOpen"
     trigger="click"
-    align="end"
+    :side="props.sidebar ? 'top' : 'bottom'"
+    :align="props.sidebar ? 'start' : 'end'"
     content-class="w-40"
   >
     <template #trigger>
+      <button
+        v-if="props.sidebar"
+        type="button"
+        class="flex w-full items-center gap-2.5 rounded-xl border-0 bg-transparent p-1.5 text-left transition-colors hover:bg-on-surface/6 cursor-pointer select-none"
+        :class="props.collapsed ? 'justify-center' : ''"
+      >
+        <div
+          class="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/15 text-primary"
+        >
+          <img
+            v-if="user.profile?.avatarUrl"
+            :src="user.profile.avatarUrl"
+            alt="avatar"
+            class="size-full object-cover"
+            referrerpolicy="no-referrer"
+          />
+          <IconLucideUserRound v-else class="size-4" />
+        </div>
+        <div v-if="!props.collapsed" class="min-w-0 flex-1">
+          <div class="truncate text-xs font-semibold text-on-surface">
+            {{ user.profile?.nickname || t("login.unknownUser") }}
+          </div>
+          <div class="truncate text-[11px] text-on-surface-variant/55">NCM + Local</div>
+        </div>
+      </button>
       <div
+        v-else
         class="app-no-drag inline-flex items-center gap-2 h-10 pl-1 pr-3 lt-sidebar:pr-1 rounded-full bg-on-surface/6 hover:bg-on-surface/10 transition-colors cursor-pointer select-none"
       >
         <span
@@ -174,6 +214,24 @@ const handleLogout = async (): Promise<void> => {
       </SButton>
     </div>
   </SPopover>
+
+  <button
+    v-else-if="props.sidebar"
+    type="button"
+    class="flex w-full items-center gap-2.5 rounded-xl border-0 bg-transparent p-1.5 text-left transition-colors hover:bg-on-surface/6 cursor-pointer select-none"
+    :class="props.collapsed ? 'justify-center' : ''"
+    @click="onTriggerClick"
+  >
+    <div
+      class="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/15 text-primary"
+    >
+      <IconLucideUserRound class="size-4" />
+    </div>
+    <div v-if="!props.collapsed" class="min-w-0 flex-1">
+      <div class="truncate text-xs font-semibold text-on-surface">{{ t("login.title") }}</div>
+      <div class="truncate text-[11px] text-on-surface-variant/55">Local Library</div>
+    </div>
+  </button>
 
   <SButton v-else class="app-no-drag" variant="tertiary" :size="40" circle @click="onTriggerClick">
     <template #icon><IconLucideUserRound /></template>

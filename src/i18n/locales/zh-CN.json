@@ -279,6 +279,31 @@
     }
   },
   "home": {
+    "classic": {
+      "subtitle": "融合 NCM 在线精选与本地无损曲库",
+      "badgeFallback": "音乐已就绪 · 探索你的专属声音",
+      "featuredTitle": "专属精选推荐",
+      "recentTitle": "最近播放",
+      "recentEmpty": "还没有播放记录，点一首喜欢的歌开始吧",
+      "cards": {
+        "dailyTag": "每日推荐",
+        "dailySource": "NCM + 本地融合",
+        "discoveryTitle": "音乐新发现",
+        "discoveryDesc": "根据你的日常品味与最近常听定制",
+        "localTag": "本地精选",
+        "localSource": "本地无损曲库",
+        "localTitle": "时光重温",
+        "localDesc": "随机探索本地无损与高音质收藏曲目",
+        "radarTag": "私人雷达",
+        "radarSource": "跨源智能电台",
+        "radarTitle": "深夜漫游",
+        "radarDesc": "私人 FM · 随时开启沉浸式随机电台",
+        "playlistTag": "专属精选",
+        "playlistSource": "NCM 歌单",
+        "playlistTitle": "专属歌单精选",
+        "playlistDesc": "为你量身定制的歌单精选"
+      }
+    },
     "greetingLine": "{greeting}，{name}",
     "greeting": {
       "dawn": "凌晨好",
@@ -504,6 +529,30 @@
       "modeSettings": "私人 FM 模式选择",
       "modeTooltip": "FM 模式与场景",
       "modeSettingsTip": "选择喜好的推荐模式与场景"
+    },
+    "appleMenu": {
+      "downloadSong": "下载歌曲",
+      "favorite": "收藏",
+      "unfavorite": "取消收藏",
+      "goArtist": "前往艺人",
+      "goAlbum": "前往专辑",
+      "shareLyric": "分享歌词",
+      "lyricSettings": "歌词设置",
+      "moreActions": "更多操作",
+      "lyricDisplay": "歌词显示",
+      "lyrics": "歌词",
+      "queue": "播放队列",
+      "volume": "音量",
+      "pause": "暂停",
+      "progress": "播放进度"
+    },
+    "lyricActions": {
+      "showTranslation": "显示翻译",
+      "hideTranslation": "隐藏翻译",
+      "showPronunciation": "显示音译",
+      "hidePronunciation": "隐藏音译",
+      "showRuby": "显示注音",
+      "hideRuby": "隐藏注音"
     },
     "lyricOffset": {
       "title": "歌词偏移",
@@ -1756,7 +1805,8 @@
       "classic": "经典默认",
       "fullCover": "全屏封面",
       "fullLyric": "全屏歌词",
-      "apple": "AM 风格"
+      "apple": "AM 风格",
+      "spam": "SPAM 风格"
     },
     "coverLyricRatio": {
       "label": "封面/歌词占比",
@@ -1809,6 +1859,12 @@
     "backgroundScale": {
       "label": "缩放大小",
       "description": "背景图的缩放倍数"
+    },
+    "uiStyle": {
+      "label": "界面与布局风格",
+      "description": "在默认 SPlayer 液态玻璃界面与 MiaowCham 布局风格之间即时切换",
+      "liquidGlass": "SPlayer 液态玻璃（默认）",
+      "classic": "MiaowCham 风格布局"
     },
     "layoutMode": {
       "label": "布局模式",

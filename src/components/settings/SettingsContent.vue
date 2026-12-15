@@ -113,8 +113,11 @@ onMounted(() => {
     <!-- 右侧 -->
     <div
       ref="scrollRef"
-      class="flex-1 overflow-y-auto [scrollbar-gutter:stable] bg-transparent py-6 px-8"
+      class="relative flex-1 overflow-y-auto [scrollbar-gutter:stable] bg-transparent py-6 px-8"
     >
+      <div
+        class="settings-top-fade pointer-events-none sticky -top-6 z-10 -mx-8 h-6 opacity-0 transition-opacity duration-200"
+      />
       <div v-if="activeCategory" :key="activeCategory.id" class="animate-fade-in">
         <component
           :is="activeCategory.component"
