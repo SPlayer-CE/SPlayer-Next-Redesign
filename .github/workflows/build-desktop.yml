@@ -1,18 +1,13 @@
-name: Build social desktop installers
-
-# 本轮追加已验证的双人口味推荐开关及服务端歌单恢复，保留即时播放与队列同步修复。
+name: Build desktop installers
 
 on:
-  push:
-    branches: [social-together]
-    paths: [".github/workflows/build-desktop.yml"]
   workflow_dispatch:
     inputs:
       source_ref:
         description: "需要构建的分支、标签或 commit"
         type: string
         required: true
-        default: social-together
+        default: dev
 
 permissions:
   contents: read
@@ -58,7 +53,7 @@ jobs:
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v6
         with:
-          node-version: "22.x"
+          node-version: "24.x"
           cache: pnpm
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
@@ -72,6 +67,10 @@ jobs:
           pnpm install --frozen-lockfile
       - name: Verify JavaScript and IPC
         run: pnpm test
+      - name: Build macOS menu bar lyric helper
+        if: runner.os == 'macOS'
+        shell: bash
+        run: swift build --package-path native/menubar-lyric -c release
       # 各自原生 runner 编译 Rust、SQLite 和安装器，保留原应用身份和数据路径。
       - name: Build installers
         shell: bash
@@ -82,11 +81,11 @@ jobs:
         shell: bash
         run: |
           if [ "${{ matrix.platform }}" = "win32" ]; then
-            executable="dist/${{ matrix.app_dir }}/SPlayer-Next.exe"
+            executable="dist/${{ matrix.app_dir }}/SPlayer-Next-Redesign.exe"
             resources="dist/${{ matrix.app_dir }}/resources"
           else
-            app="dist/${{ matrix.app_dir }}/SPlayer-Next.app"
-            executable="$app/Contents/MacOS/SPlayer-Next"
+            app="dist/${{ matrix.app_dir }}/SPlayer Next Redesign.app"
+            executable="$app/Contents/MacOS/SPlayer-Next-Redesign"
             resources="$app/Contents/Resources"
           fi
           ELECTRON_RUN_AS_NODE=1 "$executable" scripts/verify-packaged.cjs \
@@ -121,7 +120,7 @@ jobs:
           NODE
       - uses: actions/upload-artifact@v7
         with:
-          name: SPlayer-Next-${{ matrix.platform }}-${{ matrix.arch }}
+          name: SPlayer-Next-Redesign-${{ matrix.platform }}-${{ matrix.arch }}
           path: |
             dist/*.exe
             dist/*.dmg

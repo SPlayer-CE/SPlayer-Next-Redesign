@@ -7,7 +7,7 @@ on:
         description: "需要构建的分支、标签或 commit"
         type: string
         required: true
-        default: social-together
+        default: dev
       package_installers:
         description: "生成 DMG/ZIP 安装包（功能验收完成后开启）"
         type: boolean
@@ -44,7 +44,7 @@ jobs:
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v6
         with:
-          node-version: "22.x"
+          node-version: "24.x"
           cache: pnpm
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
@@ -71,8 +71,8 @@ jobs:
       - name: Verify packaged runtime and native modules
         shell: bash
         run: |
-          app="dist/${{ matrix.app_dir }}/SPlayer-Next.app"
-          ELECTRON_RUN_AS_NODE=1 "$app/Contents/MacOS/SPlayer-Next" \
+          app="dist/${{ matrix.app_dir }}/SPlayer Next Redesign.app"
+          ELECTRON_RUN_AS_NODE=1 "$app/Contents/MacOS/SPlayer-Next-Redesign" \
             scripts/verify-packaged.cjs "$app/Contents/Resources" "${{ matrix.arch }}" darwin
       - name: Create checksums
         if: ${{ inputs.package_installers }}
@@ -83,7 +83,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: ${{ inputs.package_installers }}
         with:
-          name: SPlayer-Next-macos-${{ matrix.arch }}
+          name: SPlayer-Next-Redesign-macos-${{ matrix.arch }}
           path: |
             dist/*.dmg
             dist/*.zip

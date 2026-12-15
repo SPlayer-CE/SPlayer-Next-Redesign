@@ -96,6 +96,12 @@ jobs:
         shell: bash
         run: node scripts/gen-version.cjs dev
 
+      # macOS: 编译原生菜单栏歌词 Helper
+      - name: Build macOS menu bar lyric helper
+        if: runner.os == 'macOS'
+        shell: bash
+        run: swift build --package-path native/menubar-lyric -c release
+
       # 构建各平台代表性产物
       - name: Build ${{ matrix.name }}
         shell: bash
@@ -124,7 +130,7 @@ jobs:
       - name: Upload Artifact
         uses: actions/upload-artifact@v7
         with:
-          name: SPlayer-Next-${{ matrix.target }}
+          name: SPlayer-Next-Redesign-${{ matrix.target }}
           path: |
             dist/*.exe
             dist/*.dmg
