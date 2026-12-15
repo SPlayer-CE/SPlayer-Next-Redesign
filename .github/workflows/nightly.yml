@@ -18,7 +18,7 @@ env:
   NODE_VERSION: 24.x
 
 jobs:
-  # 智能检查 dev 分支自上次发布以来是否有新提交
+  # 检查 dev 分支自上次 Nightly 发布以来是否有新提交
   check-commits:
     name: Check for new commits
     runs-on: ubuntu-latest
@@ -59,7 +59,7 @@ jobs:
             echo "has_new_commits=true" >> "$GITHUB_OUTPUT"
           fi
 
-  # 平台独立构建
+  # 各平台独立构建
   build:
     name: Build on ${{ matrix.name }}
     needs: check-commits
@@ -88,7 +88,7 @@ jobs:
             runner: ubuntu-24.04-arm
             target: linux-arm64
     steps:
-      - name: Check out git repository
+      - name: Check out dev branch
         uses: actions/checkout@v5
         with:
           ref: ${{ needs.check-commits.outputs.build_sha }}
@@ -112,7 +112,7 @@ jobs:
           workspaces: ". -> target"
 
       # Linux: 安装系统构建/打包依赖
-      - name: 安装系统依赖 (Linux)
+      - name: Install Linux dependencies
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
@@ -120,21 +120,17 @@ jobs:
             libasound2-dev libdbus-1-dev libpipewire-0.3-dev libpulse-dev pkg-config clang \
             rpm libarchive-tools
 
-      # 清理旧构建产物
       - name: Clean workspace
         shell: bash
         run: rm -rf dist out
 
-      # CI 不需要国内镜像
-      - name: 移除 .npmrc
+      - name: Remove .npmrc
         shell: bash
         run: rm -f .npmrc
 
-      # 安装项目依赖
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # 动态注入递增的 Nightly 构建版本号
       - name: Generate Nightly Version
         shell: bash
         run: node scripts/gen-version.cjs nightly
@@ -145,7 +141,6 @@ jobs:
         shell: bash
         run: swift build --package-path native/menubar-lyric -c release
 
-      # 构建并生成更新清单
       - name: Build ${{ matrix.name }}
         shell: bash
         env:
@@ -178,7 +173,6 @@ jobs:
               ;;
           esac
 
-      # 上传产物以供后续聚合发布
       - name: Upload Artifact
         uses: actions/upload-artifact@v7
         with:
@@ -187,7 +181,7 @@ jobs:
           compression-level: 0
           if-no-files-found: error
 
-  # 合并多架构更新清单并滚动覆盖发布至单一固定 Tag
+  # 合并多架构更新清单并滚动覆盖发布至固定 Tag nightly
   release:
     name: Publish Nightly Release
     needs: [check-commits, build]
@@ -210,7 +204,6 @@ jobs:
         with:
           path: artifacts
 
-      # 读取注入的 Nightly 版本号
       - name: Read Nightly Version
         shell: bash
         run: |
@@ -223,7 +216,6 @@ jobs:
           PREV_COMMIT_SHA: ${{ needs.check-commits.outputs.prev_sha }}
         run: node scripts/gen-nightly-notes.cjs notes.md
 
-      # 整理待发布资源并执行清单合并单元测试
       - name: Prepare release assets
         shell: bash
         run: |
@@ -235,7 +227,6 @@ jobs:
           echo "待发布资源："
           ls -1 release-assets
 
-      # 滚动覆盖发布到固定 Tag nightly
       - name: Publish or Update Nightly Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

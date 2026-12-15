@@ -1,6 +1,5 @@
-# tag（v*）触发
-# 各架构原生 runner 构建 → 合并清单 → 创建 GitHub 草稿 Release
-name: Release
+# Tag（v*）触发或手动触发构建 Win / macOS / Linux 安装包
+name: Build & Release
 
 on:
   push:
@@ -9,26 +8,40 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "要发布的标签（例如 v1.1.0 或 v1.1.0-beta.1）"
-        required: true
+        description: "可选发布标签（例如 v0.1.0 或 v0.1.0-beta.1）；留空则仅按当前分支构建安装包"
+        required: false
         type: string
+        default: ""
+      platforms:
+        description: "需要构建的平台"
+        required: true
+        type: choice
+        default: all
+        options:
+          - all
+          - win
+          - mac
+          - linux
 
 permissions:
   contents: write
 
 env:
   NODE_VERSION: 24.x
-  RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+  TARGET_REF: ${{ github.event_name == 'workflow_dispatch' && (inputs.tag != '' && inputs.tag || github.ref_name) || github.ref_name }}
+  IS_TAG_RELEASE: ${{ github.event_name == 'push' || inputs.tag != '' }}
 
-# 同一个 tag 的发布串行执行，避免并发上传资源产生竞态
 concurrency:
-  group: release-${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
+  group: release-${{ github.event_name == 'workflow_dispatch' && (inputs.tag != '' && inputs.tag || github.ref) || github.ref }}
   cancel-in-progress: false
 
 jobs:
-  # 各平台/架构在对应的原生 runner 上独立构建
   build:
     name: Build on ${{ matrix.name }}
+    if: >-
+      github.event_name == 'push' ||
+      inputs.platforms == 'all' ||
+      inputs.platforms == matrix.platform_group
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
@@ -37,26 +50,32 @@ jobs:
           - name: Windows x64
             runner: windows-latest
             target: windows-x64
+            platform_group: win
           - name: Windows arm64
             runner: windows-11-arm
             target: windows-arm64
+            platform_group: win
           - name: macOS x64
             runner: macos-15-intel
             target: macos-x64
+            platform_group: mac
           - name: macOS arm64
             runner: macos-latest
             target: macos-arm64
+            platform_group: mac
           - name: Linux x64
             runner: ubuntu-24.04
             target: linux-x64
+            platform_group: linux
           - name: Linux arm64
             runner: ubuntu-24.04-arm
             target: linux-arm64
+            platform_group: linux
     steps:
       - name: Check out git repository
         uses: actions/checkout@v5
         with:
-          ref: ${{ env.RELEASE_TAG }}
+          ref: ${{ env.TARGET_REF }}
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
@@ -75,31 +94,36 @@ jobs:
         with:
           workspaces: ". -> target"
 
-      # 校验标签、版本和更新通道；Beta 由 beta.yml 自动打 tag，版本号以 tag 为准写入
-      - name: Verify release metadata
+      # Tag 发布校验版本和通道；无 tag 手动构建按当前分支版本 + nightly 通道打包
+      - name: Verify build metadata
         shell: bash
         run: |
-          VERSION="${RELEASE_TAG#v}"
-          case "$VERSION" in
-            *-beta.*)
-              npm pkg set version="$VERSION"
-              echo "UPDATE_CHANNEL=beta" >> "$GITHUB_ENV"
-              ;;
-            *-*)
-              echo "不支持的预发布版本格式: $VERSION"
-              exit 1
-              ;;
-            *)
-              if [ "$(node -p "require('./package.json').version")" != "$VERSION" ]; then
-                echo "标签 $RELEASE_TAG 与 package.json 版本不一致"
+          if [ "${{ env.IS_TAG_RELEASE }}" = "true" ]; then
+            VERSION="${TARGET_REF#v}"
+            case "$VERSION" in
+              *-beta.*)
+                npm pkg set version="$VERSION"
+                echo "UPDATE_CHANNEL=beta" >> "$GITHUB_ENV"
+                ;;
+              *-*)
+                echo "不支持的预发布版本格式: $VERSION"
                 exit 1
-              fi
-              echo "UPDATE_CHANNEL=latest" >> "$GITHUB_ENV"
-              ;;
-          esac
+                ;;
+              *)
+                if [ "$(node -p "require('./package.json').version")" != "$VERSION" ]; then
+                  echo "标签 $TARGET_REF 与 package.json 版本不一致"
+                  exit 1
+                fi
+                echo "UPDATE_CHANNEL=latest" >> "$GITHUB_ENV"
+                ;;
+            esac
+          else
+            node scripts/gen-version.cjs dev
+            echo "UPDATE_CHANNEL=nightly" >> "$GITHUB_ENV"
+          fi
 
       # Linux: 安装系统构建/打包依赖
-      - name: 安装系统依赖 (Linux)
+      - name: Install Linux dependencies
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
@@ -107,17 +131,14 @@ jobs:
             libasound2-dev libdbus-1-dev libpipewire-0.3-dev libpulse-dev pkg-config clang \
             rpm libarchive-tools
 
-      # 清理旧构建产物
       - name: Clean workspace
         shell: bash
         run: rm -rf dist out
 
-      # CI 不需要国内镜像
-      - name: 移除 .npmrc
+      - name: Remove .npmrc
         shell: bash
         run: rm -f .npmrc
 
-      # 安装项目依赖
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
@@ -127,7 +148,6 @@ jobs:
         shell: bash
         run: swift build --package-path native/menubar-lyric -c release
 
-      # 仅构建本机架构
       - name: Build ${{ matrix.name }}
         shell: bash
         env:
@@ -167,18 +187,19 @@ jobs:
           compression-level: 0
           if-no-files-found: error
 
-  # 合并多架构更新清单并创建 GitHub 草稿 Release
+  # 仅在全平台 Tag 发布时合并多架构更新清单并创建 GitHub Release
   release:
     name: Create GitHub Release
     needs: build
+    if: >-
+      env.IS_TAG_RELEASE == 'true' &&
+      (github.event_name == 'push' || inputs.platforms == 'all')
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          ref: ${{ env.RELEASE_TAG }}
+          ref: ${{ env.TARGET_REF }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
@@ -188,7 +209,7 @@ jobs:
       - name: Verify release metadata
         shell: bash
         run: |
-          VERSION="${RELEASE_TAG#v}"
+          VERSION="${TARGET_REF#v}"
           case "$VERSION" in
             *-beta.*)
               echo "UPDATE_CHANNEL=beta" >> "$GITHUB_ENV"
@@ -199,7 +220,7 @@ jobs:
               ;;
             *)
               if [ "$(node -p "require('./package.json').version")" != "$VERSION" ]; then
-                echo "标签 $RELEASE_TAG 与 package.json 版本不一致"
+                echo "标签 $TARGET_REF 与 package.json 版本不一致"
                 exit 1
               fi
               echo "UPDATE_CHANNEL=latest" >> "$GITHUB_ENV"
@@ -212,7 +233,6 @@ jobs:
         with:
           path: artifacts
 
-      # 整理待发布资源
       - name: Prepare release assets
         shell: bash
         run: |
@@ -224,31 +244,27 @@ jobs:
           echo "待发布资源："
           ls -1 release-assets
 
-      # 用官方 gh CLI 确定性创建 Release
-      # 正式版保持草稿，预览版直接发布为 prerelease
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
-          # 重跑场景：若同名 release 已存在则先删除，避免脏状态（保留 tag）
-          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release delete "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --yes
+          if gh release view "$TARGET_REF" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release delete "$TARGET_REF" --repo "$GITHUB_REPOSITORY" --yes
           fi
           if [ "$UPDATE_CHANNEL" != "latest" ]; then
-            gh release create "$RELEASE_TAG" \
+            gh release create "$TARGET_REF" \
               --repo "$GITHUB_REPOSITORY" \
-              --title "$RELEASE_TAG" \
+              --title "$TARGET_REF" \
               --generate-notes \
               --verify-tag \
               --prerelease \
               release-assets/*
           else
-            gh release create "$RELEASE_TAG" \
+            gh release create "$TARGET_REF" \
               --repo "$GITHUB_REPOSITORY" \
-              --title "$RELEASE_TAG" \
+              --title "$TARGET_REF" \
               --generate-notes \
               --verify-tag \
-              --draft \
               release-assets/*
           fi
