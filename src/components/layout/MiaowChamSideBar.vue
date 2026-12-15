@@ -6,6 +6,7 @@ import { usePlaylistStore } from "@/stores/playlist";
 import { useUserStore } from "@/stores/user";
 import { useResponsiveLayout } from "@/composables/useResponsiveLayout";
 import IconHome from "~icons/lucide/home";
+import IconMessagesSquare from "~icons/lucide/messages-square";
 import IconLibrary from "~icons/lucide/library";
 import IconRadio from "~icons/lucide/radio";
 import IconHeart from "~icons/lucide/heart";
@@ -37,6 +38,7 @@ const createMode = ref<ContentScope>("local");
 /** 顶部主导航 */
 const primaryNav = computed(() => [
   { key: "/", label: t("nav.home"), icon: IconHome },
+  { key: "/messages", label: t("social.title"), icon: IconMessagesSquare },
   { key: "/library", label: t("nav.library"), icon: IconLibrary },
   { key: "/streaming", label: t("nav.streaming"), icon: IconRadio },
 ]);
