@@ -1827,7 +1827,7 @@
       "fullCover": "全屏封面",
       "fullLyric": "全屏歌词",
       "apple": "AM 风格",
-      "spam": "SPAM 风格",
+      "spam": "WinAM 风格",
       "foliaStage": "舞台沉浸",
       "foliaCinema": "影厅荧幕",
       "foliaVinyl": "黑胶唱盘",
@@ -1890,9 +1890,9 @@
     },
     "uiStyle": {
       "label": "界面与布局风格",
-      "description": "在默认 SPlayer 液态玻璃界面与 MiaowCham 布局风格之间即时切换",
+      "description": "在默认 SPlayer 液态玻璃界面与 WinAM 风格之间即时切换",
       "liquidGlass": "SPlayer 液态玻璃（默认）",
-      "classic": "MiaowCham 风格布局"
+      "classic": "WinAM 风格"
     },
     "layoutMode": {
       "label": "布局模式",

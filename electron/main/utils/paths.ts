@@ -23,8 +23,22 @@ const resolvePortableMode = (): boolean => {
   return true;
 };
 
+/**
+ * 规范化非便携模式下的 userData 目录名，将空格替换为连字符，避免路径中出现空格
+ */
+const normalizeUserDataPath = (): void => {
+  const current = app.getPath("userData");
+  const base = path.basename(current);
+  if (!/\s/.test(base)) return;
+  app.setPath("userData", path.join(path.dirname(current), base.replace(/\s+/g, "-")));
+};
+
 /** 当前是否以便携模式运行 */
 export const isPortableMode = resolvePortableMode();
+
+if (!isPortableMode) {
+  normalizeUserDataPath();
+}
 
 /**
  * 统一数据根目录

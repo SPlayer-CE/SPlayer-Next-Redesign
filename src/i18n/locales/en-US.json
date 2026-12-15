@@ -1827,7 +1827,7 @@
       "fullCover": "Fullscreen Cover",
       "fullLyric": "Fullscreen Lyrics",
       "apple": "AM Style",
-      "spam": "SPAM Style",
+      "spam": "WinAM Style",
       "foliaStage": "Folia Stage",
       "foliaCinema": "Folia Cinema",
       "foliaVinyl": "Folia Vinyl",
@@ -1890,9 +1890,9 @@
     },
     "uiStyle": {
       "label": "UI & Layout Style",
-      "description": "Switch immediately between default SPlayer Liquid Glass UI and MiaowCham layout style",
+      "description": "Switch immediately between default SPlayer Liquid Glass UI and WinAM Style",
       "liquidGlass": "SPlayer Liquid Glass (Default)",
-      "classic": "MiaowCham Layout"
+      "classic": "WinAM Style"
     },
     "layoutMode": {
       "label": "Layout Mode",

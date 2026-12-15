@@ -55,6 +55,15 @@ describe("便携模式路径解析", () => {
     expect(existsSync(path.join(tempRoot, "UserData"))).toBe(false);
   });
 
+  it("非便携模式下将包含空格的 userData 目录名规范化为连字符", async () => {
+    state.currentUserData = path.join(tempRoot, "SPlayer Next Redesign");
+    const mod = await import("./paths");
+    const expected = path.join(tempRoot, "SPlayer-Next-Redesign");
+    expect(mod.isPortableMode).toBe(false);
+    expect(state.currentUserData).toBe(expected);
+    expect(mod.dataRoot).toBe(path.join(expected, "app-data"));
+  });
+
   it("存在 .portable 哨兵时启用便携模式并创建 UserData 目录", async () => {
     writeFileSync(path.join(tempRoot, ".portable"), "");
     const mod = await import("./paths");

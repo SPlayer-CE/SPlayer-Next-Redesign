@@ -4,7 +4,7 @@
 
 <h1>SPlayer Next Redesign</h1>
 
-<p>🎵 A cross-platform desktop music player redesigned with Liquid Glass aesthetics, built-in Listen Together, rich lyrics, and wide audio format compatibility.</p>
+<p>🎵 A modern cross-platform desktop music player featuring dual UI themes, native Folia lyric visualizers, Listen Together rooms, and rich cross-platform lyrics.</p>
 
 <p>An open-source community redesign fork of <a href="https://github.com/SPlayer-Dev/SPlayer-Next">SPlayer-Next</a>.</p>
 
@@ -21,11 +21,12 @@
 
 ## Highlights & Features
 
-- ✨ **Liquid Glass Design** — Clear optical center with rounded-bezel SVG lens refraction, Fresnel rim highlights, interactive pointer glow, spring physics, and default **Floating** layout with **Shared Element Transitions**
-- 🎨 **Motion Cover & Multi-Layout Player** — **AM-first Motion Cover** enabled by default; supports Classic, Full Cover, Full Lyric, and Apple Music full-player layouts alongside default and floating player bars
-- 🎧 **Listen Together & Social** — Built-in Listen Together rooms with synchronized playback & queues, invite links/cards, direct messages, and cross-device playback resume across all player layouts
+- ✨ **Liquid Glass & WinAM Dual UI** — Clear optical center with SVG lens refraction, Fresnel rim highlights, draggable glass tab sliders, glass switches/sliders/menus, plus one-click switching between **Liquid Glass** (default Floating layout with Shared Element Transitions) and **WinAM Style** full UI layouts
+- 🎆 **Native Folia Lyric Visualizers** — Directly mounts original React 19 / PixiJS / WebGL2 visualizers from `folia-major` with **15 built-in lyric animation modes** (Sonnet, Tempera, Lumiere, Classic, Cadenza, Partita, Fume, Tilt, Claddagh, Monet, Pendolo, Cappella, Hanabi, Nebbia, Still), chorus detection, word segmentation, and a live per-mode **Animation Tuning Drawer**
+- 🎨 **Motion Cover & 12 Player Layouts** — **AM-first Motion Cover** enabled by default; supports Classic, Full Cover, Full Lyric, Apple Music, WinAM Style, and 7 Folia-inspired full-player layouts alongside default and floating player bars
+- 🎧 **Listen Together & Social** — Built-in Listen Together rooms with synchronized playback & queues, invite links/cards, direct messages, and cross-device playback resume; floats cleanly over the Folia stage with immersive auto-hide while remaining visible on standard layouts
 - 🏆 **NCM Toplists** — Integrated NCM curated toplists directly on the Home and Search pages
-- 📝 **Rich Cross-Platform Lyrics** — LRC / QRC / YRC / TTML with word-by-word highlighting and translations, supporting Desktop Lyric, Dynamic Island, Windows Taskbar Lyric, and **macOS Menu Bar Lyric** (native Swift/AppKit, no external API or plugin required)
+- 📝 **Rich Cross-Platform Lyrics** — LRC / QRC / YRC / TTML with word-by-word highlighting and translations, supporting Default, AMLL, and Folia engines plus Desktop Lyric, Dynamic Island, Windows Taskbar Lyric, and **macOS Menu Bar Lyric** (native Swift/AppKit, no external API or plugin required)
 - 🌐 **Streaming & Local Library** — Subsonic / Navidrome / Jellyfin / Emby multi-server support, local library scanning, metadata & cover editor, and built-in download manager
 - ⚡ **High-Performance Native Engine** — Powered by FFmpeg + Rust (`audio-engine`, `media-ctrl`, `taskbar-lyric`, `opencc`, etc.) with real-time FFT spectrum, system media controls (SMTC / MPRIS / Now Playing), Discord RPC, and Last.fm scrobbling
 
@@ -93,11 +94,12 @@ pnpm test          # Run Node & Vitest test suites
 Special thanks to the upstream and open-source projects that inspired and powered **SPlayer Next Redesign**:
 
 - [SPlayer-Next](https://github.com/SPlayer-Dev/SPlayer-Next) — Original upstream desktop music player
+- [folia-major](https://github.com/chthollyphile/folia-major) — Original React / PixiJS / WebGL2 lyric visualizers, tuning panels, and player stage inspiration
+- [MiaowCham / Splayer-Next](https://github.com/MiaowCham/Splayer-Next) — WinAM Style UI shell and showcase layout reference
 - [GeekerKuan / SPlayer-Next (social-together)](https://github.com/GeekerKuan/SPlayer-Next/tree/social-together) — Listen Together rooms, direct messages, and cross-device playback resume design & implementation
 - [SPlayer-MenuBar-Lyrics](https://github.com/SPlayer-CE/SPlayer-MenuBar-Lyrics) — Reference implementation for macOS menu bar lyrics
 - [Liquid Glass UI](https://liquidglass.onemorethink.dev/) — Optical lens refraction & Liquid Glass component inspiration
 - [applemusic-like-lyrics](https://github.com/Steve-xmh/applemusic-like-lyrics) — Apple Music-style lyrics display component library
-- [NeteaseCloudMusicApiEnhanced](https://github.com/neteasecloudmusicapienhanced/api-enhanced) — NCM API enhancement & backup
 
 ---
 
