@@ -45,6 +45,7 @@ import { refreshPowerBlocker } from "@main/utils/powerBlocker";
 import { socialService } from "@main/services/social";
 import { clearSocialNotifications } from "@main/services/social/notifications";
 import { crossDeviceService } from "@main/services/social/crossDevice";
+import { cancelKugouQrLogin } from "@main/apis/kugou/modules/login_qr";
 
 /**
  * 应用配置写入后的副作用
@@ -75,6 +76,9 @@ const applyConfigChange = (
       break;
     case "update.channel":
       syncUpdateChannel();
+      break;
+    case "system.kugouLoginVersion":
+      cancelKugouQrLogin();
       break;
     case "media.systemMediaControls":
       value ? enableMedia() : disableMedia();

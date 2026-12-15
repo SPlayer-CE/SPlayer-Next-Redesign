@@ -198,29 +198,6 @@ const playerCategory: SettingCategory = {
       ],
     },
     {
-      id: "playTransition",
-      items: [
-        {
-          key: "fadeEnabled",
-          type: "switch",
-          binding: { store: "settings", path: "system.player.fadeEnabled" },
-          defaultValue: true,
-          children: [
-            {
-              key: "fadeDuration",
-              type: "slider",
-              binding: { store: "settings", path: "system.player.fadeDuration" },
-              min: 100,
-              max: 600,
-              step: 100,
-              defaultValue: 200,
-              marks: { 100: "100", 200: "200", 600: "600" },
-            },
-          ],
-        },
-      ],
-    },
-    {
       id: "listenTogether",
       tag: { text: "Beta" },
       items: [
@@ -241,36 +218,6 @@ const playerCategory: SettingCategory = {
           type: "switch",
           binding: { store: "settings", path: "player.togetherAvatarsInFullPlayer" },
           defaultValue: true,
-        },
-      ],
-    },
-    {
-      id: "scrobble",
-      tag: { text: "Beta" },
-      items: [
-        {
-          key: "neteaseScrobbleEnabled",
-          type: "switch",
-          binding: { store: "settings", path: "system.system.neteaseScrobbleEnabled" },
-          defaultValue: false,
-          confirm: {
-            when: (next) => next === true,
-            titleKey: "settings.confirm.enableTitle",
-            contentKey: "settings.confirm.scrobbleRiskContent",
-            type: "warning",
-          },
-          children: [
-            {
-              key: "neteaseScrobbleMode",
-              type: "select",
-              binding: { store: "settings", path: "system.system.neteaseScrobbleMode" },
-              options: [
-                { value: "legacy", labelKey: "settings.neteaseScrobbleMode.legacy" },
-                { value: "ncbl", labelKey: "settings.neteaseScrobbleMode.ncbl" },
-              ],
-              defaultValue: "legacy",
-            },
-          ],
         },
       ],
     },

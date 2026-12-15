@@ -16,15 +16,20 @@ vi.mock("electron", () => ({
   },
 }));
 vi.mock("@main/store", () => ({
-  store: { set: mocks.set, clear: mocks.clear, replaceAll: mocks.replaceAll },
+  store: {
+    set: mocks.set,
+    setAndFlush: mocks.set,
+    clear: mocks.clear,
+    replaceAll: mocks.replaceAll,
+  },
 }));
 vi.mock("@main/services/updater", () => ({
   getUpdateState: () => ({ phase: mocks.phase }),
   syncUpdateChannel: mocks.sync,
 }));
-vi.mock("@main/utils/logger", () => ({ systemLog: {} }));
+vi.mock("@main/utils/logger", () => ({ systemLog: { error: vi.fn(), warn: vi.fn() } }));
 vi.mock("@main/utils/powerBlocker", () => ({ refreshPowerBlocker: vi.fn() }));
-vi.mock("@main/utils/config", () => ({ isWin: true }));
+vi.mock("@main/utils/config", () => ({ isWin: true, isMac: false }));
 vi.mock("@main/utils/broadcast", () => ({}));
 vi.mock("@main/services/media", () => ({}));
 vi.mock("@main/services/lastfm", () => ({}));
@@ -37,6 +42,9 @@ vi.mock("@main/services/thumbnail", () => ({}));
 vi.mock("@main/services/social", () => ({ socialService: { setBackground: vi.fn() } }));
 vi.mock("@main/services/social/notifications", () => ({ clearSocialNotifications: vi.fn() }));
 vi.mock("@main/services/social/crossDevice", () => ({ crossDeviceService: { cancel: vi.fn() } }));
+vi.mock("@main/services/localLyricRepo", () => ({ pruneLocalLyricRepos: vi.fn() }));
+vi.mock("@main/services/menuBarLyric", () => ({ syncMenuBarLyricConfig: vi.fn() }));
+vi.mock("@main/apis/kugou/modules/login_qr", () => ({ cancelKugouQrLogin: vi.fn() }));
 
 import { registerConfigIpc } from "./config";
 
