@@ -58,7 +58,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         lyricView.setIcon(connected: true)
         lyricView.setIconPosition(iconPosition)
         lyricView.setFontSize(fontSize)
-        lyricView.setFavorite(supported: canLike, favorite: liked)
+        lyricView.setFavorite(favorite: liked, supported: canLike, available: canLike)
 
         lyricView.onPrevious = { [weak self] in self?.emitAction("prev") }
         lyricView.onTogglePlayback = { [weak self] in self?.emitAction("playPause") }
@@ -90,15 +90,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func startReadingStdin() {
         stdinTask = Task.detached(priority: .userInitiated) { [weak self] in
             let decoder = JSONDecoder()
-            for try await line in FileHandle.standardInput.bytes.lines {
-                guard !Task.isCancelled else { break }
-                guard let data = line.data(using: .utf8),
-                      let message = try? decoder.decode(IncomingMessage.self, from: data) else {
-                    continue
+            do {
+                for try await line in FileHandle.standardInput.bytes.lines {
+                    guard !Task.isCancelled else { break }
+                    guard let data = line.data(using: .utf8),
+                          let message = try? decoder.decode(IncomingMessage.self, from: data) else {
+                        continue
+                    }
+                    await MainActor.run { [weak self] in
+                        self?.handle(message)
+                    }
                 }
-                await MainActor.run { [weak self] in
-                    self?.handle(message)
-                }
+            } catch {
+                // 标准输入读取异常时退出，交由主进程按需拉起
             }
             // 标准输入关闭意味着主进程已退出，直接结束 Helper
             await MainActor.run {
@@ -145,7 +149,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             currentTrack = track
             liked = isLiked
             canLike = isCanLike
-            lyricView.setFavorite(supported: isCanLike, favorite: isLiked)
+            lyricView.setFavorite(favorite: isLiked, supported: isCanLike, available: isCanLike)
             cachedLineIndex = -2
             lastAutoWidthKey = ""
             if track == nil {
@@ -203,7 +207,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let lineIndex = timeline.index(at: timeMs)
 
         let displayText: String
-        var probe: HighlightProbe?
+        var activeTimings: [CharacterTiming] = []
+        var lineStartMs: Double = 0
+        var lineEndMs: Double = 0
+        var highlight = false
 
         if let track = currentTrack {
             if timeline.lines.isEmpty {
@@ -212,6 +219,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 let line = timeline.lines[lineIndex]
                 let raw = line.text.trimmingCharacters(in: .whitespacesAndNewlines)
                 displayText = raw.isEmpty ? "···" : raw
+                lineStartMs = line.startTime
+                lineEndMs = line.endTime
                 if cachedLineIndex != lineIndex || cachedLineText != displayText {
                     cachedLineIndex = lineIndex
                     cachedLineText = displayText
@@ -219,7 +228,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                     cachedWordByWord = !cachedTimings.isEmpty
                 }
                 if wordByWord && cachedWordByWord {
-                    probe = LyricHighlight.probe(at: timeMs, timings: cachedTimings)
+                    activeTimings = cachedTimings
+                    highlight = true
                 }
             } else {
                 displayText = "\(track.title) - \(track.artist)"
@@ -229,13 +239,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
 
         let controlsVisible = showControls && currentTrack != nil
+        lyricView.setControlsVisible(controlsVisible)
         updateStatusItemWidth(for: displayText)
         lyricView.update(
             text: displayText,
-            probe: probe,
+            mainLineUTF16: displayText.utf16.count,
+            timings: activeTimings,
+            timeMs: timeMs,
+            highlight: highlight,
             alignment: alignment,
-            controlsVisible: controlsVisible,
-            playing: playing
+            lineStartMs: lineStartMs,
+            lineEndMs: lineEndMs
         )
     }
 

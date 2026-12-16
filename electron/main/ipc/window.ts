@@ -29,6 +29,7 @@ import {
   isMainWindowMaximized,
   toggleFullscreenMainWindow,
   isMainWindowFullscreen,
+  setMainWindowTrafficLightsVisible,
   hideMainWindow,
   getMainWindow,
   showReadyMainWindow,
@@ -159,6 +160,9 @@ export const registerWindowIpc = (onStartupComplete: () => void): void => {
   ipcMain.handle("window:isMaximized", () => isMainWindowMaximized());
   ipcMain.on("window:toggleFullscreen", () => toggleFullscreenMainWindow());
   ipcMain.handle("window:isFullscreen", () => isMainWindowFullscreen());
+  ipcMain.on("window:setTrafficLightsVisible", (_event, visible: boolean) =>
+    setMainWindowTrafficLightsVisible(Boolean(visible)),
+  );
   ipcMain.on("window:hide", () => hideMainWindow());
   ipcMain.on("window:quit", () => app.quit());
 };

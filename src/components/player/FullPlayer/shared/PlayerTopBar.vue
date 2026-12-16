@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import type { PlayerLayout } from "@/types/settings";
 import { useSettingsStore } from "@/stores/settings";
+import { useStatusStore } from "@/stores/status";
 import { useWindowControls } from "@/composables/useWindowControls";
+import { isMac } from "@/utils/config";
 import { useTogetherPresence } from "@/composables/useTogetherPresence";
 import { useTogetherDialog } from "@/composables/useTogetherDialog";
 import { useFullPlayer } from "../context";
@@ -24,13 +26,35 @@ const LAYOUT_OPTIONS: { value: PlayerLayout; labelKey: string }[] = [
 
 const { t } = useI18n();
 const settings = useSettingsStore();
+const status = useStatusStore();
 const { immersive, onBarEnter, onBarLeave } = useFullPlayer();
-const { isFullscreen, toggleFullscreen } = useWindowControls();
+const { isFullscreen, isBorderless, toggleFullscreen } = useWindowControls();
+const reserveTrafficLights = computed(() => isMac && isBorderless.value && !isFullscreen.value);
 const { active: togetherActive, participants } = useTogetherPresence();
 const togetherDialog = useTogetherDialog();
 
 /** 布局弹层是否打开；打开期间顶栏保持可见 */
 const layoutPopoverOpen = ref(false);
+
+const shouldShowTrafficLights = computed(
+  () => !status.isPlayerExpanded || !immersive.value || layoutPopoverOpen.value,
+);
+
+watch(
+  [shouldShowTrafficLights, () => isBorderless.value],
+  ([visible, borderless]) => {
+    if (isMac && borderless) {
+      window.api.window.setTrafficLightsVisible(visible);
+    }
+  },
+  { immediate: true },
+);
+
+onBeforeUnmount(() => {
+  if (isMac && isBorderless.value) {
+    window.api.window.setTrafficLightsVisible(true);
+  }
+});
 
 /**
  * 切换播放器布局，先收起弹层避免其被布局过渡的快照分组盖住
@@ -50,7 +74,10 @@ const selectLayout = (layout: PlayerLayout): void => {
     @mouseenter="onBarEnter"
     @mouseleave="onBarLeave"
   >
-    <div class="app-no-drag flex items-center gap-2">
+    <div
+      class="app-no-drag flex items-center gap-2 transition-[padding] duration-300"
+      :class="reserveTrafficLights ? 'pl-20' : ''"
+    >
       <!-- 左侧内容 -->
       <slot name="left" />
     </div>

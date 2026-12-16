@@ -4,7 +4,6 @@ import type { LyricLine } from "lyric-kit";
 import { createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import type { FoliaLyricStyle } from "@/types/settings";
-import { useThemeStore } from "@/stores/theme";
 import { useMediaStore } from "@/stores/media";
 import { useStatusStore } from "@/stores/status";
 import { getCurrentTime } from "@/services/playback";
@@ -43,7 +42,6 @@ const emit = defineEmits<{
   (e: "ready"): void;
 }>();
 
-const themeStore = useThemeStore();
 const media = useMediaStore();
 const status = useStatusStore();
 
@@ -201,16 +199,15 @@ const adaptLines = (lines: LyricLine[]): Line[] => {
   return result;
 };
 
-/** 构造 Folia 原版 Theme 对象 */
+/** 构造 Folia 原版 Theme 对象（歌词前景与舞台配色独立于全局深浅色模式） */
 const buildTheme = (): Theme => {
-  const isDark = themeStore.isDark;
-  const backgroundColor = isDark ? "#0d1117" : "#f4f6f9";
-  const primaryColor = isDark ? "#f5f7fa" : "#111827";
-  const secondaryColor = isDark ? "#475569" : "#cbd5e1";
+  const backgroundColor = "#0d1117";
+  const primaryColor = rgbVarToHex("--s-cover", "#f5f7fa");
+  const secondaryColor = "#475569";
   const accentColor = rgbVarToHex("--s-primary", "#fa2d48");
 
   return {
-    name: isDark ? "SPlayer Dark" : "SPlayer Light",
+    name: "SPlayer Stage",
     backgroundColor,
     primaryColor,
     accentColor,
@@ -221,15 +218,13 @@ const buildTheme = (): Theme => {
   };
 };
 
-/** 映射未引入的 3D 模式到最接近的已接入原版模式 */
+/** 将 Folia 样式 id 映射为视觉引擎模式 */
 const resolveMode = (style: FoliaLyricStyle): VisualizerMode => {
-  if (style === "diorama") return "partita";
   return style as VisualizerMode;
 };
 
 const adaptedLines = computed<Line[]>(() => adaptLines(props.lyricLines));
 const foliaTheme = computed<Theme>(() => {
-  void themeStore.isDark;
   void media.track?.id;
   return buildTheme();
 });
@@ -249,7 +244,7 @@ const stateSnapshot = computed<FoliaBridgeSnapshot>(() => {
     songTitle: track?.title ?? null,
     songArtist: artist || null,
     songAlbum: track?.album?.name ?? null,
-    isDaylight: !themeStore.isDark,
+    isDaylight: false,
     showTranslation: props.showTranslation,
     showRomanization: props.showRomanization,
     tuningOpen: foliaTuningPanelOpen.value,

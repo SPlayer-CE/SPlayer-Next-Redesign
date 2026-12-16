@@ -1,9 +1,9 @@
-import type { Filter } from 'pixi.js';
-import { PIXI_FILTER_VERTEX as vertex } from '../pixiFilterVertex';
+import type { Filter } from "pixi.js";
+import { PIXI_FILTER_VERTEX as vertex, PIXI_FILTER_WGSL_COMMON } from "../pixiFilterVertex";
 
 // src/components/visualizer/sonnet/sonnetLensFilter.ts
 // Creates a single-pass radial lens filter with screen-space chromatic dispersion.
-type PixiModule = typeof import('pixi.js');
+type PixiModule = typeof import("pixi.js");
 
 const fragment = `
 in vec2 vTextureCoord;
@@ -67,26 +67,84 @@ void main(void) {
 }
 `;
 
+const wgslSource = `${PIXI_FILTER_WGSL_COMMON}
+struct LensUniforms {
+  uDistortion: f32,
+  uDispersion: f32,
+};
+@group(1) @binding(0) var<uniform> lensUniforms: LensUniforms;
+
+fn screenToTextureUv(screenUv: vec2<f32>) -> vec2<f32> {
+  return screenUv * gfu.uOutputFrame.zw * gfu.uInputSize.zw;
+}
+
+fn sampleInside(uv: vec2<f32>) -> vec4<f32> {
+  let clamped = clamp(uv, gfu.uInputClamp.xy, gfu.uInputClamp.zw);
+  let sampled = textureSample(uTexture, uSampler, clamped);
+  let inside = uv.x >= gfu.uInputClamp.x && uv.y >= gfu.uInputClamp.y
+    && uv.x <= gfu.uInputClamp.z && uv.y <= gfu.uInputClamp.w;
+  return select(vec4<f32>(0.0), sampled, inside);
+}
+
+@fragment
+fn mainFragment(@location(0) uv: vec2<f32>) -> @location(0) vec4<f32> {
+  let screenUv = uv * gfu.uInputSize.xy / max(gfu.uOutputFrame.zw, vec2<f32>(1.0));
+  var centered = screenUv - 0.5;
+  let aspect = gfu.uOutputFrame.z / max(gfu.uOutputFrame.w, 1.0);
+  centered.x *= aspect;
+
+  let radiusSquared = dot(centered, centered);
+  let curvature = lensUniforms.uDistortion * 0.32;
+  let radialScale = 1.0 - curvature * radiusSquared
+    + curvature * 0.16 * radiusSquared * radiusSquared;
+  var lensCentered = centered * radialScale;
+  lensCentered.x /= aspect;
+  let lensUv = lensCentered + 0.5;
+
+  let radius = sqrt(radiusSquared);
+  let radialDirection = select(vec2<f32>(0.0), centered / max(radius, 0.0001), radius > 0.0001);
+  let edgeWeight = smoothstep(0.12, 0.9, radius);
+  var dispersion = radialDirection * lensUniforms.uDispersion * 0.012 * edgeWeight;
+  dispersion.x /= aspect;
+
+  let center = sampleInside(screenToTextureUv(lensUv));
+  let redSample = sampleInside(screenToTextureUv(lensUv + dispersion));
+  let blueSample = sampleInside(screenToTextureUv(lensUv - dispersion));
+  let alpha = max(center.a, max(redSample.a, blueSample.a));
+  let coreWeight = 0.84 - clamp(lensUniforms.uDispersion, 0.0, 1.0) * 0.18;
+  let core = center.rgb * coreWeight;
+  let separated = vec3<f32>(redSample.r, center.g, blueSample.b);
+  let color = max(core, separated);
+  return vec4<f32>(color, alpha);
+}
+`;
+
 export interface SonnetLensEffectAmounts {
-    distortion: number;
-    dispersion: number;
+  distortion: number;
+  dispersion: number;
 }
 
 export const createSonnetLensFilter = (
-    pixi: PixiModule,
-    amounts: SonnetLensEffectAmounts,
+  pixi: PixiModule,
+  amounts: SonnetLensEffectAmounts,
 ): Filter => {
-    const uniforms = new pixi.UniformGroup({
-        uDistortion: { value: amounts.distortion, type: 'f32' },
-        uDispersion: { value: amounts.dispersion, type: 'f32' },
-    });
-    return new pixi.Filter({
-        glProgram: pixi.GlProgram.from({
-            vertex,
-            fragment,
-            name: 'sonnet-lens-distortion',
-        }),
-        resources: { lensUniforms: uniforms },
-        antialias: 'on',
-    });
+  const uniforms = new pixi.UniformGroup({
+    uDistortion: { value: amounts.distortion, type: "f32" },
+    uDispersion: { value: amounts.dispersion, type: "f32" },
+  });
+  return new pixi.Filter({
+    glProgram: pixi.GlProgram.from({
+      vertex,
+      fragment,
+      name: "sonnet-lens-distortion",
+    }),
+    gpuProgram: pixi.GpuProgram.from({
+      vertex: { source: wgslSource, entryPoint: "mainVertex" },
+      fragment: { source: wgslSource, entryPoint: "mainFragment" },
+      name: "sonnet-lens-distortion",
+    }),
+    resources: { lensUniforms: uniforms },
+    compatibleRenderers: pixi.RendererType.BOTH,
+    antialias: "on",
+  });
 };

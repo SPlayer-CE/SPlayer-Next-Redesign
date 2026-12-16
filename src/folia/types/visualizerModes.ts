@@ -17,6 +17,7 @@ export const BUILTIN_VISUALIZER_MODES = [
   "cappella",
   "claddagh",
   "classic",
+  "diorama",
   "fume",
   "hanabi",
   "lumiere",

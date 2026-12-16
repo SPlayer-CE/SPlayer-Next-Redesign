@@ -125,3 +125,25 @@ for (const mod of modules) {
     process.exit(result.status ?? 1);
   }
 }
+
+if (process.platform === "darwin") {
+  const swiftCheck = spawnSync("swift", ["--version"], { stdio: "ignore" });
+  if (!swiftCheck.error && swiftCheck.status === 0) {
+    const config = options.isDev ? "debug" : "release";
+    console.log(`[BuildNative] 构建 menubar-lyric (${config})`);
+    const swiftResult = spawnSync(
+      "swift",
+      ["build", "--package-path", "native/menubar-lyric", "-c", config],
+      { stdio: "inherit" },
+    );
+    if (swiftResult.error || swiftResult.status !== 0) {
+      console.error(
+        "[BuildNative] menubar-lyric 构建失败",
+        swiftResult.error ?? swiftResult.status,
+      );
+      process.exit(swiftResult.status ?? 1);
+    }
+  } else {
+    console.warn("[BuildNative] 未检测到 Swift 工具链，跳过 menubar-lyric 构建");
+  }
+}

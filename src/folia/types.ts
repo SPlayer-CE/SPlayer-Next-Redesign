@@ -1,8 +1,13 @@
-import type { LucideIcon } from 'lucide-react';
-import type { LineRenderHints } from './utils/lyrics/renderHints';
-import type { LyricProviderSource } from './utils/lyrics/lyricSources';
-import type { MediaId, OnlineProviderId, PlaybackSourceRef, ProviderCatalogRef } from './types/onlineMusic';
-import type { LocalSongLyricSearchMisses, LocalSongMetadataMatchState } from './types/localLibrary';
+import type { LucideIcon } from "lucide-react";
+import type { LineRenderHints } from "./utils/lyrics/renderHints";
+import type { LyricProviderSource } from "./utils/lyrics/lyricSources";
+import type {
+  MediaId,
+  OnlineProviderId,
+  PlaybackSourceRef,
+  ProviderCatalogRef,
+} from "./types/onlineMusic";
+import type { LocalSongLyricSearchMisses, LocalSongMetadataMatchState } from "./types/localLibrary";
 
 export interface LyricRuby {
   text: string;
@@ -21,7 +26,7 @@ export interface LyricSyllable {
 }
 
 export interface LyricAlternateText {
-  role: 'translation' | 'romanization' | string;
+  role: "translation" | "romanization" | string;
   language?: string;
   text: string;
   syllables?: LyricSyllable[];
@@ -48,15 +53,15 @@ export interface LyricBackgroundVocal {
 // 'both' stacks romanization above translation.
 // Modes that lay translation out inside their own lyric layout (Monet, Pendolo, Lattice, Still) fall back to translation only.
 // The shared bottom subtitle overlay does not read this: it has its own rows (SubtitleOverlayLayout).
-export type SubtitleContentMode = 'translation' | 'romanization' | 'both' | 'none';
+export type SubtitleContentMode = "translation" | "romanization" | "both" | "none";
 
 // One row of the shared bottom subtitle overlay: the line on screen, the line after it, or the line on screen's translation / romanization.
-export type SubtitleOverlayRowSource = 'current' | 'next' | 'translation' | 'romanization';
-export type SubtitleOverlayFollowRow = Exclude<SubtitleOverlayRowSource, 'current'>;
+export type SubtitleOverlayRowSource = "current" | "next" | "translation" | "romanization";
+export type SubtitleOverlayFollowRow = Exclude<SubtitleOverlayRowSource, "current">;
 // The shared bottom subtitle overlay's rows, top to bottom, joined with '+'.
 // The first row is the current line, its translation or its romanization (so a stack can leave the original text out);
 // each row after it is the next line, the translation or the romanization.
-export type SubtitleOverlayFirstRow = Exclude<SubtitleOverlayRowSource, 'next'>;
+export type SubtitleOverlayFirstRow = Exclude<SubtitleOverlayRowSource, "next">;
 export type SubtitleOverlayRowsLayout =
   | SubtitleOverlayFirstRow
   | `${SubtitleOverlayFirstRow}+${SubtitleOverlayFollowRow}`
@@ -72,7 +77,7 @@ export interface LyricAgent {
   type?: string;
 }
 
-export type LyricChorusOrigin = 'source' | 'text';
+export type LyricChorusOrigin = "source" | "text";
 
 export interface Line {
   words: Word[];
@@ -90,7 +95,7 @@ export interface Line {
   backgroundVocals?: LyricBackgroundVocal[];
   renderHints?: LineRenderHints;
   isChorus?: boolean;
-  chorusEffect?: 'bars' | 'circles' | 'beams';
+  chorusEffect?: "bars" | "circles" | "beams";
   // Where isChorus came from: 'source' when the lyric data said so (a platform's chorus ranges, a
   // TTML songPart), 'text' when the host guessed it from repeated lines. Absent on lyrics marked
   // before this was recorded, which count as not known.
@@ -113,7 +118,7 @@ export interface LyricData {
   artist?: string;
   isWordByWord?: boolean;
   ttml?: {
-    timingMode?: 'Word' | 'Line';
+    timingMode?: "Word" | "Line";
     agents?: Record<string, LyricAgent>;
   };
 }
@@ -124,18 +129,18 @@ export interface Theme {
   primaryColor: string;
   accentColor: string;
   secondaryColor: string;
-  fontStyle: 'sans' | 'serif' | 'mono';
+  fontStyle: "sans" | "serif" | "mono";
   fontFamily?: string;
   fontFamilyStack?: string[];
   fontWeight?: number;
-  animationIntensity: 'calm' | 'normal' | 'chaotic';
-  wordColors?: { word: string; color: string; }[];
+  animationIntensity: "calm" | "normal" | "chaotic";
+  wordColors?: { word: string; color: string }[];
   lyricsIcons?: string[];
   provider?: string;
   description?: string;
 }
 
-export type CustomLyricsFontSource = 'system' | 'uploaded';
+export type CustomLyricsFontSource = "system" | "uploaded";
 
 export interface StoredCustomLyricsFont {
   source: CustomLyricsFontSource;
@@ -149,11 +154,11 @@ export interface DualTheme {
   dark: Theme;
 }
 
-export type ThemeMode = 'default' | 'ai' | 'custom';
+export type ThemeMode = "default" | "ai" | "custom";
 
-export type BuiltinVisualizerMode = 'classic' | 'cadenza' | 'partita' | 'fume' | 'monet';
+export type BuiltinVisualizerMode = "classic" | "cadenza" | "partita" | "fume" | "monet";
 export type VisualizerMode = BuiltinVisualizerMode | (string & {});
-export type VisualizerFrameRate = 'off' | 120 | 90 | 60;
+export type VisualizerFrameRate = "off" | 120 | 90 | 60;
 
 /**
  * 用 canvas / WebGL 画的歌词样式的渲染分辨率：相对样式自己默认像素密度（大多是屏幕的 devicePixelRatio，钳到 2）的倍数，
@@ -161,7 +166,7 @@ export type VisualizerFrameRate = 'off' | 120 | 90 | 60;
  */
 export type LyricRenderScale = 0.5 | 0.75 | 1 | 1.5 | 2;
 /** 歌词画布的抗锯齿：auto 是各样式自己的默认（有的开 MSAA，有的靠后处理）。 */
-export type LyricAntialias = 'auto' | 'on' | 'off';
+export type LyricAntialias = "auto" | "on" | "off";
 /** 「动画与性能」里的全局挡位：各样式默认跟随它。 */
 export interface LyricRenderQuality {
   scale: LyricRenderScale;
@@ -169,8 +174,8 @@ export interface LyricRenderQuality {
 }
 /** 一个歌词样式自己的分辨率与抗锯齿（存在样式的 tuning 里）：global 跟随全局挡位。 */
 export interface LyricRenderOverride {
-  scale: 'global' | LyricRenderScale;
-  antialias: 'global' | 'on' | 'off';
+  scale: "global" | LyricRenderScale;
+  antialias: "global" | "on" | "off";
 }
 
 /**
@@ -178,15 +183,16 @@ export interface LyricRenderOverride {
  * 组由页推出（library/core/home/homeSources 的 homeGroupOfTab）：在线组有四页（playlist / radio / albums / explore），
  * 其余各组只有一页（本地与 Navidrome 的二级页签是各自的 section，不在这里）。旧版本存下的值都还是其中一页。
  */
-export type HomeViewTab = 'folia' | 'playlist' | 'local' | 'albums' | 'navidrome' | 'radio' | 'explore';
+export type HomeViewTab =
+  "folia" | "playlist" | "local" | "albums" | "navidrome" | "radio" | "explore";
 /** 在线组里的页。 */
-export type HomeOnlineViewTab = 'playlist' | 'radio' | 'albums' | 'explore';
+export type HomeOnlineViewTab = "playlist" | "radio" | "albums" | "explore";
 
-export type PlaybackContext = 'main' | 'stage';
-export type StageSource = 'stage-api' | 'now-playing' | 'playercap';
-export type StageLoopMode = 'off' | 'all' | 'one';
-export type QueueAddBehavior = 'append' | 'next';
-export type StageActiveEntryKind = 'lyrics' | 'media';
+export type PlaybackContext = "main" | "stage";
+export type StageSource = "stage-api" | "now-playing" | "playercap";
+export type StageLoopMode = "off" | "all" | "one";
+export type QueueAddBehavior = "append" | "next";
+export type StageActiveEntryKind = "lyrics" | "media";
 
 export interface StageEmbeddedUsltTag {
   language?: string;
@@ -195,17 +201,17 @@ export interface StageEmbeddedUsltTag {
 }
 
 export interface StageEmbeddedLyricSource {
-  type: 'embedded';
+  type: "embedded";
   usltTags?: StageEmbeddedUsltTag[];
   textContent?: string;
   translationContent?: string;
 }
 
 export interface StageLocalLyricSource {
-  type: 'local';
+  type: "local";
   lrcContent: string;
   tLrcContent?: string;
-  formatHint?: 'lrc' | 'enhanced-lrc' | 'vtt' | 'ttml' | 'yrc' | 'qrc' | 'krc';
+  formatHint?: "lrc" | "enhanced-lrc" | "vtt" | "ttml" | "yrc" | "qrc" | "krc";
 }
 
 export interface StageNeteaseLyricBranch {
@@ -214,7 +220,7 @@ export interface StageNeteaseLyricBranch {
 }
 
 export interface StageNeteaseLyricSource {
-  type: 'netease';
+  type: "netease";
   lrc?: StageNeteaseLyricBranch & {
     yrc?: StageNeteaseLyricBranch;
     ytlrc?: StageNeteaseLyricBranch;
@@ -231,13 +237,13 @@ export interface StageNavidromeStructuredLyricLine {
 }
 
 export interface StageNavidromeLyricSource {
-  type: 'navidrome';
+  type: "navidrome";
   structuredLyrics?: StageNavidromeStructuredLyricLine[];
   plainLyrics?: string;
 }
 
 export interface StageQrcLyricSource {
-  type: 'qrc';
+  type: "qrc";
   qrcContent: string;
   translationContent?: string;
 }
@@ -290,7 +296,7 @@ export interface StageMediaSession {
   audioMimeType?: string;
   coverMimeType?: string;
   lyricsText?: string | null;
-  lyricsFormat?: 'lrc' | 'enhanced-lrc' | 'vtt' | 'ttml' | 'yrc' | 'qrc' | null;
+  lyricsFormat?: "lrc" | "enhanced-lrc" | "vtt" | "ttml" | "yrc" | "qrc" | null;
   updatedAt: number;
 }
 
@@ -344,8 +350,8 @@ export interface StageExternalPlayResult {
 }
 
 export interface StageStatus {
-  domain?: 'stage-input';
-  direction?: 'outside-in';
+  domain?: "stage-input";
+  direction?: "outside-in";
   enabled: boolean;
   modeEnabled?: boolean;
   source?: StageSource | null;
@@ -356,7 +362,8 @@ export interface StageStatus {
   mediaSession: StageMediaSession | null;
 }
 
-export type StagePlayerPlaybackContext = 'normal-playback' | 'stage-session' | 'external-playback-source';
+export type StagePlayerPlaybackContext =
+  "normal-playback" | "stage-session" | "external-playback-source";
 
 export interface StagePlayerCurrent {
   id: string;
@@ -410,11 +417,11 @@ export interface StagePlayerQueueWindow extends StagePlayerQueueSummary {
 }
 
 export type StagePlayerQueueDiffOp =
-  | { op: 'insert'; index: number; item: StagePlayerQueueItem }
-  | { op: 'remove'; index: number }
-  | { op: 'move'; from: number; to: number }
-  | { op: 'clear' }
-  | { op: 'select'; index: number };
+  | { op: "insert"; index: number; item: StagePlayerQueueItem }
+  | { op: "remove"; index: number }
+  | { op: "move"; from: number; to: number }
+  | { op: "clear" }
+  | { op: "select"; index: number };
 
 export interface StagePlayerQueueDiff {
   baseRevision: string;
@@ -438,13 +445,13 @@ export interface StagePlayerSnapshot {
 
 export interface StagePlayerControlRequest {
   requestId: string;
-  action: 'next' | 'prev' | 'pause' | 'resume' | 'seek';
+  action: "next" | "prev" | "pause" | "resume" | "seek";
   positionMs?: number;
 }
 
 export interface StagePlayerQueueRequest {
   requestId: string;
-  action: 'append' | 'insert-next' | 'remove' | 'move' | 'select' | 'clear';
+  action: "append" | "insert-next" | "remove" | "move" | "select" | "clear";
   /** The songs an append or insert-next adds, in order. */
   songs?: StageSongRef[];
   queueItemId?: string;
@@ -462,7 +469,7 @@ export interface StagePlayerRequestResult {
   result?: unknown;
 }
 
-export type NowPlayingConnectionStatus = 'disabled' | 'connecting' | 'connected' | 'error';
+export type NowPlayingConnectionStatus = "disabled" | "connecting" | "connected" | "error";
 
 export interface NowPlayingTrackSnapshot {
   id: string | null;
@@ -516,7 +523,7 @@ export interface CadenzaTuning {
 }
 
 export const DEFAULT_CADENZA_TUNING: CadenzaTuning = {
-  render: { scale: 'global', antialias: 'global' },
+  render: { scale: "global", antialias: "global" },
   fontScale: 1.12,
   widthRatio: 0.72,
   motionAmount: 1,
@@ -548,19 +555,19 @@ export interface FumeTuning {
   disableGeometricBackground: boolean;
   backgroundObjectOpacity: number;
   textHoldRatio: number;
-  cameraTrackingMode: 'stepped' | 'smooth';
+  cameraTrackingMode: "stepped" | "smooth";
   cameraSpeed: number;
   glowIntensity: number;
   heroScale: number;
 }
 
 export const DEFAULT_FUME_TUNING: FumeTuning = {
-  render: { scale: 'global', antialias: 'global' },
+  render: { scale: "global", antialias: "global" },
   hidePrintSymbols: false,
   disableGeometricBackground: true,
   backgroundObjectOpacity: 0.5,
   textHoldRatio: 1,
-  cameraTrackingMode: 'smooth',
+  cameraTrackingMode: "smooth",
   cameraSpeed: 1,
   glowIntensity: 1,
   heroScale: 1,
@@ -598,8 +605,8 @@ export const DEFAULT_CLADDAGH_TUNING: CladdaghTuning = {
   translationLetterSpacingOffset: 0,
 };
 
-export type CappellaEmojiPackSource = 'builtin' | 'custom';
-export type CappellaAvatarSource = 'cover' | 'builtin' | 'color' | 'custom';
+export type CappellaEmojiPackSource = "builtin" | "custom";
+export type CappellaAvatarSource = "cover" | "builtin" | "color" | "custom";
 
 export interface CappellaTuning {
   showEmoMessages: boolean;
@@ -609,11 +616,11 @@ export interface CappellaTuning {
 
 export const DEFAULT_CAPPELLA_TUNING: CappellaTuning = {
   showEmoMessages: true,
-  emojiPackSource: 'builtin',
-  avatarSource: 'cover',
+  emojiPackSource: "builtin",
+  avatarSource: "cover",
 };
 
-export type TiltColorScheme = 'default' | 'swap' | 'accentAll' | 'primaryAll';
+export type TiltColorScheme = "default" | "swap" | "accentAll" | "primaryAll";
 
 export interface TiltTuning {
   splitProbability: number;
@@ -624,7 +631,7 @@ export interface TiltTuning {
 export const DEFAULT_TILT_TUNING: TiltTuning = {
   splitProbability: 0.75,
   tiltStyleProbability: 0.35,
-  colorScheme: 'default',
+  colorScheme: "default",
 };
 
 export interface PendoloTuning {
@@ -636,7 +643,7 @@ export interface PendoloTuning {
   wheelCenterY: number;
   tickSnappiness: number;
   activeScale: number;
-  showGearDecor: 'none' | 'subtle' | 'full';
+  showGearDecor: "none" | "subtle" | "full";
   showCenterGradient?: boolean;
   showCoverOnWatchFace?: boolean;
   enableLineGlow?: boolean;
@@ -657,14 +664,14 @@ export interface PendoloTuning {
 }
 
 export const DEFAULT_PENDOLO_TUNING: PendoloTuning = {
-  render: { scale: 'global', antialias: 'global' },
+  render: { scale: "global", antialias: "global" },
   arcRadius: 0.42,
   arcAngleDeg: 100,
   wheelCenterX: 0.0,
-  wheelCenterY: 0.50,
+  wheelCenterY: 0.5,
   tickSnappiness: 2.0,
   activeScale: 1.25,
-  showGearDecor: 'subtle',
+  showGearDecor: "subtle",
   showCenterGradient: true,
   showCoverOnWatchFace: false,
   enableLineGlow: false,
@@ -677,7 +684,7 @@ export const DEFAULT_PENDOLO_TUNING: PendoloTuning = {
   hubViewBack: 1.2,
 };
 
-export type SonnetOuterFrameMode = 'none' | 'frame' | 'full';
+export type SonnetOuterFrameMode = "none" | "frame" | "full";
 
 export interface SonnetTuning {
   /** 分辨率与抗锯齿（#929）：默认跟随「动画与性能」里的全局挡位（utils/lyricRenderQuality.ts）。 */
@@ -712,7 +719,7 @@ export interface SonnetTuning {
 }
 
 export const DEFAULT_SONNET_TUNING: SonnetTuning = {
-  render: { scale: 'global', antialias: 'global' },
+  render: { scale: "global", antialias: "global" },
   cameraIntensity: 1,
   typographyMotion: 1,
   mgDensity: 1,
@@ -723,7 +730,7 @@ export const DEFAULT_SONNET_TUNING: SonnetTuning = {
   showGiantDecorativeText: true,
   showBackgroundDecor: true,
   enableTransitions: true,
-  outerFrameMode: 'full',
+  outerFrameMode: "full",
   textureResolution: 1.5,
   postProcessEnabled: false,
   postProcessGrain: 0.2,
@@ -759,7 +766,7 @@ export interface BeatEffectSetting {
  *   changed by this setting.
  * - `off`: every picture exactly as it was; nothing read, nothing run.
  */
-export type SmartBeatMode = 'off' | 'cached' | 'on';
+export type SmartBeatMode = "off" | "cached" | "on";
 
 /**
  * 智能动感模式, one setting for every visualizer and background that draws beat FX, and each effect's
@@ -775,7 +782,7 @@ export interface SmartBeatSettings {
 }
 
 export const DEFAULT_SMART_BEAT_SETTINGS: SmartBeatSettings = {
-  mode: 'off',
+  mode: "off",
   effects: {},
 };
 
@@ -783,13 +790,13 @@ export const DEFAULT_SMART_BEAT_SETTINGS: SmartBeatSettings = {
  * `gradient` fills every tone shape with a four-colour ramp built from the cover art's
  * extracted colours mixed with the theme, instead of a flat tone.
  */
-export type TemperaColorMode = 'duo' | 'mono' | 'gradient';
+export type TemperaColorMode = "duo" | "mono" | "gradient";
 
 /** Where an image tends to sit; the exact spot is picked per shot from the seed. */
-export type TemperaLayerImageAlign = 'left' | 'center' | 'right' | 'free';
+export type TemperaLayerImageAlign = "left" | "center" | "right" | "free";
 
 /** Vertical counterpart to `TemperaLayerImageAlign`; `free` lets each shot choose a band. */
-export type TemperaLayerImageVerticalAlign = 'top' | 'center' | 'bottom' | 'free';
+export type TemperaLayerImageVerticalAlign = "top" | "center" | "bottom" | "free";
 
 /**
  * One image in the user's Tempera pool - character art, a logo, a texture. Each shot picks one
@@ -809,10 +816,10 @@ export interface TemperaLayerImage {
 
 export const TEMPERA_MAX_LAYER_IMAGES = 16;
 
-export const DEFAULT_TEMPERA_LAYER_IMAGE: Omit<TemperaLayerImage, 'id' | 'name'> = {
-  align: 'free',
+export const DEFAULT_TEMPERA_LAYER_IMAGE: Omit<TemperaLayerImage, "id" | "name"> = {
+  align: "free",
   // Preserve the original character-art composition, which placed images low in the frame.
-  verticalAlign: 'bottom',
+  verticalAlign: "bottom",
   scale: 0.7,
   opacity: 1,
 };
@@ -853,7 +860,7 @@ export interface TemperaTuning {
   /** Pool of user images; each shot picks one. The files themselves live in IndexedDB. */
   layerImages: TemperaLayerImage[];
   /** `back` lets the lyric invert against the picture; `front` puts it over the lyric. */
-  layerImageDepth: 'back' | 'front';
+  layerImageDepth: "back" | "front";
   /** 0..1 chance that a given shot shows an image at all. */
   layerImageFrequency: number;
   enableTransitions: boolean;
@@ -879,7 +886,7 @@ export interface TemperaTuning {
 }
 
 export const DEFAULT_TEMPERA_TUNING: TemperaTuning = {
-  render: { scale: 'global', antialias: 'global' },
+  render: { scale: "global", antialias: "global" },
   cameraIntensity: 1,
   glyphMotion: 1,
   wholeLineLyrics: false,
@@ -887,13 +894,13 @@ export const DEFAULT_TEMPERA_TUNING: TemperaTuning = {
   depthOfField: 1,
   depthPan: 1,
   glyphDepth: 1,
-  colorMode: 'duo',
+  colorMode: "duo",
   showBlocks: true,
   showDecor: true,
   showCornerMarks: true,
   textInversion: true,
   layerImages: [],
-  layerImageDepth: 'back',
+  layerImageDepth: "back",
   layerImageFrequency: 0.6,
   enableTransitions: true,
   textureResolution: 1.5,
@@ -909,7 +916,7 @@ export const DEFAULT_TEMPERA_TUNING: TemperaTuning = {
 /**
  * 绘光画质档位。`full` 全分辨率；`balanced` / `low` 把光场与辉光降采样、烟雾倍频数封顶，用于省电。
  */
-export type LumiereRenderQuality = 'full' | 'balanced' | 'low';
+export type LumiereRenderQuality = "full" | "balanced" | "low";
 
 export interface LumiereTuning {
   /** 分辨率与抗锯齿（#929）：默认跟随「动画与性能」里的全局挡位（utils/lyricRenderQuality.ts）。 */
@@ -972,8 +979,8 @@ export interface LumiereTuning {
 }
 
 export const DEFAULT_LUMIERE_TUNING: LumiereTuning = {
-  render: { scale: 'global', antialias: 'global' },
-  lightIntensity: 1,
+  render: { scale: "global", antialias: "global" },
+  lightIntensity: 0.62,
   audioResponse: 1,
   fogDensity: 1,
   darkField: 0.75,
@@ -995,14 +1002,14 @@ export const DEFAULT_LUMIERE_TUNING: LumiereTuning = {
   keywordColors: true,
   themeIcons: true,
   themeColorMix: 0.3,
-  renderQuality: 'full',
+  renderQuality: "full",
 };
 
 // Diorama's camera STYLE (calm/standard/chaotic) is not part of its tuning: like every other
 // visualizer it follows theme.animationIntensity (the player-panel intensity chip / AI themes), so
 // the theme system stays the single source of truth. The tuning only carries diorama-specific knobs.
 /** The two mutually-exclusive shapes the point-cloud layer can take. */
-export type DioramaGeometryMode = 'clouds' | 'corridor';
+export type DioramaGeometryMode = "clouds" | "corridor";
 
 export interface DioramaGeometryVisibility {
   /** Parent switch: hides the whole point-cloud layer without discarding child preferences. */
@@ -1025,7 +1032,7 @@ export interface DioramaGeometryVisibility {
 
 export const DEFAULT_DIORAMA_GEOMETRY_VISIBILITY: DioramaGeometryVisibility = {
   enabled: true,
-  mode: 'clouds',
+  mode: "clouds",
   strands: true,
   blobs: true,
   ribbons: true,
@@ -1097,7 +1104,7 @@ export interface DioramaTuning {
 }
 
 export const DEFAULT_DIORAMA_TUNING: DioramaTuning = {
-  render: { scale: 'global', antialias: 'global' },
+  render: { scale: "global", antialias: "global" },
   cameraSpeed: 1,
   motionAmount: 1,
   audioReactivity: 1,
@@ -1119,21 +1126,27 @@ export const DEFAULT_DIORAMA_TUNING: DioramaTuning = {
   keywordColoringEnabled: true,
 };
 
-export type MonetBackgroundSource = 'cover-derived' | 'uploaded-global';
-export type MonetBackgroundLayout = 'full-overlay' | 'half-pane-gradient';
-export type MonetBackgroundWashColorMode = 'theme' | 'custom';
-export type NomandBackgroundSource = 'cover-derived' | 'uploaded-global';
-export type NomandBackgroundDitheringType = '2x2' | '4x4' | '8x8';
-export type NomandBackgroundEffect = 'dithering' | 'fluted-glass' | 'paper-texture' | 'halftone-dots' | 'lens-distortion' | 'ascii';
-export type LatentBackgroundDisplayMode = 'dithering' | 'mesh' | 'both';
-export type LatentBackgroundColorSource = 'cover-theme' | 'cover-only';
-export type MonetAudioStyle = 'bar' | 'line';
+export type MonetBackgroundSource = "cover-derived" | "uploaded-global";
+export type MonetBackgroundLayout = "full-overlay" | "half-pane-gradient";
+export type MonetBackgroundWashColorMode = "theme" | "custom";
+export type NomandBackgroundSource = "cover-derived" | "uploaded-global";
+export type NomandBackgroundDitheringType = "2x2" | "4x4" | "8x8";
+export type NomandBackgroundEffect =
+  "dithering" | "fluted-glass" | "paper-texture" | "halftone-dots" | "lens-distortion" | "ascii";
+export type LatentBackgroundDisplayMode = "dithering" | "mesh" | "both";
+export type LatentBackgroundColorSource = "cover-theme" | "cover-only";
+export type MonetAudioStyle = "bar" | "line";
 // 'none' 不显示肖像，只留歌词（#1124）。
-export type MonetPortraitSource = 'cover' | 'custom' | 'none';
+export type MonetPortraitSource = "cover" | "custom" | "none";
 // 莫奈的歌曲描述和封面拖动按钮：鼠标移上去才出现（原来的样子）、一直显示、不显示。
-export type MonetChromeVisibility = 'auto' | 'always' | 'hidden';
-export const MONET_CHROME_VISIBILITIES: readonly MonetChromeVisibility[] = ['auto', 'always', 'hidden'];
-export type BuiltinVisualizerBackgroundMode = 'common' | 'monet' | 'nomand' | 'latent' | 'url' | 'sora';
+export type MonetChromeVisibility = "auto" | "always" | "hidden";
+export const MONET_CHROME_VISIBILITIES: readonly MonetChromeVisibility[] = [
+  "auto",
+  "always",
+  "hidden",
+];
+export type BuiltinVisualizerBackgroundMode =
+  "common" | "monet" | "nomand" | "latent" | "url" | "sora";
 export type VisualizerBackgroundMode = BuiltinVisualizerBackgroundMode | (string & {});
 
 export interface UrlBackgroundItem {
@@ -1228,7 +1241,7 @@ export interface MonetTuning {
   fontScale: number;
   portraitSource: MonetPortraitSource;
   portraitOffsetX?: number;
-  portraitStyle?: 'square' | 'rectangular';
+  portraitStyle?: "square" | "rectangular";
   /** Whether the drag handle shows at all; kept equal to `portraitHangerVisibility !== 'hidden'` for older readers. */
   showPortraitDragHanger?: boolean;
   /** How the portrait's drag handle shows. Older tunings have only `showPortraitDragHanger`: on is 'auto'. */
@@ -1240,25 +1253,25 @@ export interface MonetTuning {
 }
 
 export const DEFAULT_MONET_BACKGROUND_TUNING: MonetBackgroundTuning = {
-  backgroundSource: 'cover-derived',
-  backgroundLayout: 'full-overlay',
+  backgroundSource: "cover-derived",
+  backgroundLayout: "full-overlay",
   backgroundBlurPx: 6,
   backgroundOverlayOpacity: 0.74,
   backgroundGrayscale: 0,
   backgroundSaturation: 1.05,
   backgroundWash: 0.34,
   backgroundHalfPaneOffsetX: 0,
-  backgroundWashColorMode: 'theme',
-  backgroundWashCustomColor: '#8fb7ff',
+  backgroundWashColorMode: "theme",
+  backgroundWashCustomColor: "#8fb7ff",
   backgroundDriftEnabled: true,
   backgroundDriftStrength: 0.5,
   backgroundStreaksEnabled: true,
 };
 
 export const DEFAULT_NOMAND_BACKGROUND_TUNING: NomandBackgroundTuning = {
-  imageSource: 'cover-derived',
-  effect: 'dithering',
-  ditheringType: '8x8',
+  imageSource: "cover-derived",
+  effect: "dithering",
+  ditheringType: "8x8",
   size: 3,
   colorSteps: 4,
   originalColors: false,
@@ -1286,8 +1299,8 @@ export const DEFAULT_NOMAND_BACKGROUND_TUNING: NomandBackgroundTuning = {
 };
 
 export const DEFAULT_LATENT_BACKGROUND_TUNING: LatentBackgroundTuning = {
-  displayMode: 'both',
-  colorSource: 'cover-theme',
+  displayMode: "both",
+  colorSource: "cover-theme",
   dynamicOnlyInPlayer: true,
   enhancedBeatResponse: true,
   ditheringSpeed: 0.1,
@@ -1307,20 +1320,20 @@ export const DEFAULT_SORA_BACKGROUND_TUNING: SoraBackgroundTuning = {
 };
 
 export const DEFAULT_MONET_TUNING: MonetTuning = {
-  render: { scale: 'global', antialias: 'global' },
+  render: { scale: "global", antialias: "global" },
   keywordColoringEnabled: true,
   showDescription: true,
-  descriptionVisibility: 'auto',
+  descriptionVisibility: "auto",
   showAudioVisualization: true,
-  audioStyle: 'bar',
+  audioStyle: "bar",
   fontScale: 1.2,
-  portraitSource: 'cover',
+  portraitSource: "cover",
   portraitOffsetX: 0,
-  portraitStyle: 'square',
+  portraitStyle: "square",
   showPortraitDragHanger: true,
-  portraitHangerVisibility: 'auto',
+  portraitHangerVisibility: "auto",
   mirrorLayout: false,
-  customDescription: '',
+  customDescription: "",
 };
 
 export interface StoredCappellaEmojiImage {
@@ -1376,9 +1389,9 @@ export interface MonetPortraitImage {
 }
 
 export enum PlayerState {
-  IDLE = 'IDLE',
-  PLAYING = 'PLAYING',
-  PAUSED = 'PAUSED',
+  IDLE = "IDLE",
+  PLAYING = "PLAYING",
+  PAUSED = "PAUSED",
 }
 
 /**
@@ -1387,28 +1400,28 @@ export enum PlayerState {
  */
 export type StatusChannel =
   /** Starting a song: its loader, its result, its failure, the skip countdown, a click-to-play. */
-  | 'playback-load'
+  | "playback-load"
   /** A best-lyrics match the listener asked for, and its result. */
-  | 'best-lyric-match'
+  | "best-lyric-match"
   /** The loop mode and the queue shuffle. */
-  | 'play-mode'
+  | "play-mode"
   /** The hint that offers the loop and shuffle tutorial. */
-  | 'play-mode-hint'
+  | "play-mode-hint"
   /** Personal FM's mode. */
-  | 'fm-mode'
-  | 'volume'
-  | 'replay-gain'
+  | "fm-mode"
+  | "volume"
+  | "replay-gain"
   /** Hiding and showing the player's controls. */
-  | 'player-chrome'
+  | "player-chrome"
   /** The lyric style switched. */
-  | 'visualizer-mode'
+  | "visualizer-mode"
   /** The song's cover theme being made and its result. */
-  | 'song-theme'
+  | "song-theme"
   /** Songs added to, inserted into, removed from or cleared out of the queue. */
-  | 'queue-edit'
-  | 'sleep-timer'
+  | "queue-edit"
+  | "sleep-timer"
   /** Liking the song (or taking the like back), and its failure. */
-  | 'like'
+  | "like"
   /** One setting's switch, by its storage key: flipping it back and forth keeps one card. */
   | `setting:${string}`;
 
@@ -1416,10 +1429,10 @@ export interface StatusMessage {
   /** The stream this message belongs to (see StatusChannel). */
   channel?: StatusChannel;
   /** Shows a decorative loader beside the visible status text. */
-  activity?: 'loading' | 'success' | 'error';
+  activity?: "loading" | "success" | "error";
   /** Keeps one loader mounted while its strokes morph into the result. */
   activityId?: number;
-  type: 'error' | 'success' | 'info';
+  type: "error" | "success" | "info";
   /** The main title. Stays fixed while the toast lives. */
   text: string;
   /** The subtitle under the main title: a short, permanent second line. */
@@ -1484,7 +1497,7 @@ export interface NoCopyrightRecommendation {
 
 // The names of the lyric sources, read off the table in utils/lyrics/lyricSources.ts.
 export type { LyricProviderSource };
-export type AmllDbPlatform = 'ncm' | 'qq';
+export type AmllDbPlatform = "ncm" | "qq";
 
 export interface ReplayGainInfo {
   /** ReplayGain gain values in decibels. */
@@ -1505,7 +1518,7 @@ export interface SongResult {
   aliases?: string[];
   translatedNames?: string[];
   t?: 0 | 1 | 2;
-  sourceType?: 'netease' | 'cloud';
+  sourceType?: "netease" | "cloud";
   sourceRef?: PlaybackSourceRef;
   /** Identity of the concrete bytes selected for playback; used to reject stale derived media. */
   playbackSourceRevision?: string;
@@ -1530,7 +1543,7 @@ export interface SongResult {
 }
 
 export interface OnlineLyricsState {
-  lyricsSource: 'online' | 'imported';
+  lyricsSource: "online" | "imported";
   importedLyrics?: LyricData | null;
   importedLyricsName?: string | null;
   hasOnlineOverride?: boolean;
@@ -1551,11 +1564,11 @@ export interface SearchResponse {
 
 // Local Music Types
 
-export type LocalLyricsPriority = 'local' | 'online';
-export type ActiveLocalLyricsSource = 'local' | 'embedded' | 'online';
+export type LocalLyricsPriority = "local" | "online";
+export type ActiveLocalLyricsSource = "local" | "embedded" | "online";
 // Where a local song's `local*LyricsContent` came from: a sidecar file picked by the import, or a
 // file the user uploaded from the panel. Records written before this field existed have none.
-export type LocalLyricsOrigin = 'sidecar' | 'upload';
+export type LocalLyricsOrigin = "sidecar" | "upload";
 
 export interface LocalSong {
   id: string; // UUID for local file
@@ -1572,16 +1585,16 @@ export interface LocalSong {
 
   // Canonical metadata and retained source snapshots
   title: string;
-  titleOrigin: import('./types/localLibrary').LocalSongTitleOrigin;
-  importedMetadata: import('./types/localLibrary').LocalSongImportedMetadata;
-  onlineMetadata?: import('./types/localLibrary').LocalSongOnlineMetadata;
+  titleOrigin: import("./types/localLibrary").LocalSongTitleOrigin;
+  importedMetadata: import("./types/localLibrary").LocalSongImportedMetadata;
+  onlineMetadata?: import("./types/localLibrary").LocalSongOnlineMetadata;
   metadataMatchState?: LocalSongMetadataMatchState;
   trackNumber?: number;
   discNumber?: number;
   embeddedMetadataVersion?: number;
 
   localCoverAssetId?: string; // Content-addressed preferred local cover stored in local_cover_assets
-  localCoverSource?: import('./types/localCover').LocalCoverSourceKind;
+  localCoverSource?: import("./types/localCover").LocalCoverSourceKind;
   localCoverNeedsAssetMigration?: boolean; // Retries local cover hashing/persistence during the next rescan
   albumContextKey?: string; // Derived on every write (sanitizeLocalSongForStorage); indexed folder + imported album key for import grouping
   replayGain?: number; // ReplayGain track gain in dB
@@ -1603,13 +1616,13 @@ export interface LocalSong {
   matchedLyricsProviderPlatform?: AmllDbPlatform;
 
   // User preferences for online data override (set via LocalSongLyricMatch)
-  lyricsSource?: 'local' | 'embedded' | 'online';  // Explicit lyrics source selection; undefined = the configured automatic priority
-  useOnlineCover?: boolean;     // Prefer online cover over embedded cover
+  lyricsSource?: "local" | "embedded" | "online"; // Explicit lyrics source selection; undefined = the configured automatic priority
+  useOnlineCover?: boolean; // Prefer online cover over embedded cover
 
   // Local Lyrics (.lrc / .vtt / .ttml / .qrc / .yrc / .krc files)
   hasLocalLyrics?: boolean;
   localLyricsContent?: string;
-  localLyricsFormat?: 'vtt' | 'ttml' | 'yrc' | 'qrc' | 'krc';
+  localLyricsFormat?: "vtt" | "ttml" | "yrc" | "qrc" | "krc";
   localLyricsOrigin?: LocalLyricsOrigin;
   hasLocalTranslationLyrics?: boolean;
   localTranslationLyricsContent?: string;
@@ -1625,7 +1638,7 @@ export interface LocalSong {
 export interface LocalLibrarySnapshotFile {
   name: string;
   relativePath: string;
-  kind: 'audio' | 'lyric' | 'translationLyric' | 'cover' | 'other';
+  kind: "audio" | "lyric" | "translationLyric" | "cover" | "other";
   size: number;
   lastModified: number;
   signature: string;
@@ -1645,12 +1658,12 @@ export interface LocalLibrarySnapshot {
   ignoredFolderPaths?: string[];
   /** Every .foliaignore the scan read, as root-prefixed paths like the tree's (`Root/sub/.foliaignore`). Absent in snapshots saved before it was recorded: read as none until the next scan. */
   ignoreFilePaths?: string[];
-  lyricFormatOrder?: import('./utils/lyrics/localLyricFormatOrder').LocalLyricFileFormat[]; // Sidecar lyric format order this scan used; undefined = default order
+  lyricFormatOrder?: import("./utils/lyrics/localLyricFormatOrder").LocalLyricFileFormat[]; // Sidecar lyric format order this scan used; undefined = default order
   scannedAt: number;
   tree: LocalLibrarySnapshotNode;
 }
 
-export type LocalLibraryGroupType = 'folder' | 'album' | 'artist' | 'playlist';
+export type LocalLibraryGroupType = "folder" | "album" | "artist" | "playlist";
 
 export interface LocalLibraryGroup {
   type: LocalLibraryGroupType;
@@ -1676,7 +1689,7 @@ export type {
   LocalSongOnlineMetadata,
   LocalSongReference,
   LocalSongTitleOrigin,
-} from './types/localLibrary';
+} from "./types/localLibrary";
 
 // Extend SongResult to support local files and Navidrome files
 export interface UnifiedSong extends SongResult {
@@ -1691,21 +1704,21 @@ export interface UnifiedSong extends SongResult {
   // it was swapped for another source's copy (the entry's originalKey). Belongs to the row as well.
   foliaOriginalKey?: string;
   isLocal?: boolean;
-  localRef?: import('./types/localLibrary').LocalSongReference;
+  localRef?: import("./types/localLibrary").LocalSongReference;
   isNavidrome?: boolean;
   navidromeData?: any;
 }
 
-export type ReplayGainMode = 'off' | 'track' | 'album' | 'auto';
+export type ReplayGainMode = "off" | "track" | "album" | "auto";
 
 // Audio Analysis Types
-import { MotionValue } from 'framer-motion';
+import { MotionValue } from "framer-motion";
 
 export interface AudioBands {
-    bass: MotionValue<number>;    // 20-150Hz (Circles)
-    lowMid: MotionValue<number>;  // 150-400Hz (Squares)
-    mid: MotionValue<number>;     // 400-1200Hz (Triangles)
-    vocal: MotionValue<number>;   // 1000-3500Hz (Icons)
-    treble: MotionValue<number>;  // 3500Hz+ (Crosses)
-    spectrum?: MotionValue<Uint8Array<ArrayBuffer>>; // Raw analyser FFT magnitude bins for full-spectrum visualizers
-  }
+  bass: MotionValue<number>; // 20-150Hz (Circles)
+  lowMid: MotionValue<number>; // 150-400Hz (Squares)
+  mid: MotionValue<number>; // 400-1200Hz (Triangles)
+  vocal: MotionValue<number>; // 1000-3500Hz (Icons)
+  treble: MotionValue<number>; // 3500Hz+ (Crosses)
+  spectrum?: MotionValue<Uint8Array<ArrayBuffer>>; // Raw analyser FFT magnitude bins for full-spectrum visualizers
+}

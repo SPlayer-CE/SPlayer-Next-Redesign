@@ -48,11 +48,23 @@ import {
 import { extractAudioFiles, captureAudioFiles } from "@main/services/externalFile";
 
 /**
- * 配置 Chromium 启动参数以优化内存占用
+ * 配置 Chromium 启动参数以优化内存占用与 macOS 图形兼容性
  */
-const configureMemoryOptimizations = (): void => {
+const configureChromiumSwitches = (): void => {
   // 禁止预热备用渲染进程
-  app.commandLine.appendSwitch("disable-features", "SpareRendererForSitePerProcess");
+  const disabledFeatures = ["SpareRendererForSitePerProcess"];
+  if (isMac) {
+    // 按设置禁用 Skia Graphite（保留 ANGLE Metal 以确保 WebGL2 正常），避免黑苹果下 2D 合成器闪屏
+    const preventFlicker = store.get("system.preventFlicker") ?? true;
+    if (preventFlicker) {
+      disabledFeatures.push("SkiaGraphite");
+      app.commandLine.appendSwitch("disable-skia-graphite");
+    }
+    if (process.env.SPLAYER_DISABLE_GPU === "1") {
+      app.disableHardwareAcceleration();
+    }
+  }
+  app.commandLine.appendSwitch("disable-features", disabledFeatures.join(","));
 };
 
 /** 内存指标采样间隔 */
@@ -86,7 +98,7 @@ const logProcessMemory = (): void => {
  * 初始化应用
  */
 export const initApp = (): void => {
-  configureMemoryOptimizations();
+  configureChromiumSwitches();
   // 初始化日志
   initLogger();
   // 单例锁

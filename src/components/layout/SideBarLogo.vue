@@ -1,9 +1,14 @@
 <script setup lang="ts">
+import { useWindowControls } from "@/composables/useWindowControls";
+import { isMac } from "@/utils/config";
+
 defineProps<{
   collapsed: boolean;
 }>();
 
 const router = useRouter();
+const { isBorderless } = useWindowControls();
+const reserveTrafficLights = computed(() => isMac && isBorderless.value);
 
 const goHome = (): void => {
   router.push("/");
@@ -11,11 +16,14 @@ const goHome = (): void => {
 </script>
 
 <template>
-  <div class="flex items-center justify-center h-16 shrink-0 px-4">
+  <div
+    class="flex items-center justify-center shrink-0 px-4 app-drag-region"
+    :class="reserveTrafficLights ? 'h-22 pt-7' : 'h-16'"
+  >
     <div
       role="link"
       tabindex="0"
-      class="inline-flex items-center cursor-pointer transform-gpu transition-transform duration-300 hover:scale-105 active:scale-100"
+      class="app-no-drag inline-flex items-center cursor-pointer transform-gpu transition-transform duration-300 hover:scale-105 active:scale-100"
       @click="goHome"
     >
       <SLogo :size="30" class="shrink-0" />

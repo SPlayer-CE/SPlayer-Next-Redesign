@@ -2083,6 +2083,10 @@
       "label": "Enable Borderless Window",
       "description": "Disable to use the system native window frame and title bar"
     },
+    "preventFlicker": {
+      "label": "Anti-Flicker Compatibility Mode",
+      "description": "Disable the Skia Graphite compositor to reduce screen flickering on Hackintosh and certain GPUs (restart required)"
+    },
     "autoCheckUpdate": {
       "label": "Auto Check for Updates",
       "description": "Check for new versions in the background on launch and periodically"

@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import type { ContentScope } from "@/types/collection";
+import { useWindowControls } from "@/composables/useWindowControls";
+import { isMac } from "@/utils/config";
 import { useSettingsStore } from "@/stores/settings";
 import { useStatusStore } from "@/stores/status";
 import { usePlaylistStore } from "@/stores/playlist";
@@ -94,6 +96,9 @@ const toggleCollapse = (): void => {
   settings.appearance.sidebarCollapsed = !settings.appearance.sidebarCollapsed;
 };
 
+const { isBorderless } = useWindowControls();
+const reserveTrafficLights = computed(() => isMac && isBorderless.value);
+
 onMounted(() => {
   if (!playlistStore.initialized) playlistStore.load();
 });
@@ -103,8 +108,11 @@ onMounted(() => {
   <div class="flex h-full flex-col select-none">
     <!-- 顶部品牌与折叠按钮 -->
     <div
-      class="flex h-14 shrink-0 items-center app-drag-region"
-      :class="sidebarCollapsed ? 'justify-center px-0' : 'justify-between px-4'"
+      class="flex shrink-0 items-center app-drag-region"
+      :class="[
+        sidebarCollapsed ? 'justify-center px-0' : 'justify-between px-4',
+        reserveTrafficLights ? 'h-20 pt-7' : 'h-14',
+      ]"
     >
       <button
         type="button"

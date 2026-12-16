@@ -101,6 +101,8 @@ const audioPower = motionValue(0);
 const audioBands = createEmptyAudioBands();
 const TRANSPARENT_BACKGROUND = { mode: "common" as const, transparent: true };
 
+const isMacPlatform = typeof navigator !== "undefined" && navigator.platform.startsWith("Mac");
+
 export const FoliaVisualizerApp: React.FC<{ store: FoliaBridgeStore }> = ({ store }) => {
   const [snap, setSnap] = useState<FoliaBridgeSnapshot>(() => store.getSnapshot());
   const [currentLineIndex, setCurrentLineIndex] = useState(() =>
@@ -204,7 +206,7 @@ export const FoliaVisualizerApp: React.FC<{ store: FoliaBridgeStore }> = ({ stor
         <FoliaErrorBoundary mode={snap.mode}>
           <VisualizerRenderer
             mode={snap.mode}
-            animateStyleSwitch
+            animateStyleSwitch={!isMacPlatform}
             lines={snap.lines}
             currentLineIndex={currentLineIndex}
             currentTime={currentTimeMv}

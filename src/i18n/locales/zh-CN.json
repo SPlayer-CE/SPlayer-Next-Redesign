@@ -2083,6 +2083,10 @@
       "label": "开启无边框窗口",
       "description": "关闭后使用系统原生窗口边框和标题栏"
     },
+    "preventFlicker": {
+      "label": "防止闪屏兼容模式",
+      "description": "禁用 Skia Graphite 合成器以减少黑苹果及部分显卡下的闪屏，需重启应用生效"
+    },
     "autoCheckUpdate": {
       "label": "自动检查更新",
       "description": "启动后及定时在后台检查新版本"

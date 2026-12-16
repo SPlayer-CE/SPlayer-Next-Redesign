@@ -1,6 +1,6 @@
-import type { Filter } from 'pixi.js';
-import { parseColorChannels } from '../../../utils/colorMix';
-import { PIXI_FILTER_VERTEX as vertex } from '../pixiFilterVertex';
+import type { Filter } from "pixi.js";
+import { parseColorChannels } from "../../../utils/colorMix";
+import { PIXI_FILTER_VERTEX as vertex, PIXI_FILTER_WGSL_COMMON } from "../pixiFilterVertex";
 
 // src/components/visualizer/tempera/temperaDifferenceFilter.ts
 // Single-pass threshold inversion for the lyric layer: it samples the already-rendered
@@ -11,7 +11,7 @@ import { PIXI_FILTER_VERTEX as vertex } from '../pixiFilterVertex';
 // tint. So the filter has a second, tint-only form for when the user switches the inversion
 // off: same ramp, no backdrop read. Dropping the filter entirely there would silently take
 // gradient mode's colour with it and leave flat ink text.
-type PixiModule = typeof import('pixi.js');
+type PixiModule = typeof import("pixi.js");
 
 // Shared by both forms: everything except the backdrop read and the colour decision.
 const fragmentHead = `
@@ -99,77 +99,169 @@ void main(void) {
 }
 `;
 
+// 对应 WGSL：在 WebGPU 后端复用相同的高对比反色与四段渐变着色逻辑
+const wgslHead = `${PIXI_FILTER_WGSL_COMMON}
+
+struct DifferenceUniforms {
+    uInkColor: vec3<f32>,
+    uTintA: vec3<f32>,
+    uTintB: vec3<f32>,
+    uTintC: vec3<f32>,
+    uTintD: vec3<f32>,
+    uTintAmount: f32,
+    uPaperColor: vec3<f32>,
+    uInkLuminance: f32,
+    uPaperLuminance: f32,
+    uBias: f32,
+};
+
+@group(1) @binding(0) var<uniform> differenceUniforms: DifferenceUniforms;
+
+fn sampleTint(position: f32) -> vec3<f32> {
+    let scaled = clamp(position, 0.0, 1.0) * 3.0;
+    if (scaled < 1.0) {
+        return mix(differenceUniforms.uTintA, differenceUniforms.uTintB, scaled);
+    }
+    if (scaled < 2.0) {
+        return mix(differenceUniforms.uTintB, differenceUniforms.uTintC, scaled - 1.0);
+    }
+    return mix(differenceUniforms.uTintC, differenceUniforms.uTintD, scaled - 2.0);
+}
+
+fn tintPosition(uv: vec2<f32>) -> f32 {
+    return clamp(uv.x * gfu.uInputSize.x / max(gfu.uOutputFrame.z, 1.0), 0.0, 1.0);
+}
+`;
+
+const inversionWgsl = `${wgslHead}
+@group(0) @binding(3) var uBackTexture: texture_2d<f32>;
+
+fn backLuminance(uv: vec2<f32>) -> f32 {
+    let back = textureSample(uBackTexture, uSampler, uv);
+    let straight = back.rgb / max(back.a, 1e-4);
+    let lum = dot(straight, vec3<f32>(0.2126, 0.7152, 0.0722));
+    return mix(differenceUniforms.uPaperLuminance, lum, clamp(back.a * 3.0, 0.0, 1.0));
+}
+
+@fragment
+fn mainFragment(@location(0) vTextureCoord: vec2<f32>) -> @location(0) vec4<f32> {
+    let front = textureSample(uTexture, uSampler, vTextureCoord);
+    let texel = gfu.uInputSize.zw * 1.5;
+    let lum = backLuminance(vTextureCoord) * 0.4
+        + (backLuminance(vTextureCoord + texel)
+            + backLuminance(vTextureCoord - texel)
+            + backLuminance(vTextureCoord + vec2<f32>(texel.x, -texel.y))
+            + backLuminance(vTextureCoord + vec2<f32>(-texel.x, texel.y))) * 0.15;
+
+    let distanceToPaper = abs(lum - differenceUniforms.uPaperLuminance);
+    let distanceToInk = abs(lum - differenceUniforms.uInkLuminance);
+    var tone = mix(
+        differenceUniforms.uInkColor,
+        differenceUniforms.uPaperColor,
+        step(distanceToInk + differenceUniforms.uBias, distanceToPaper),
+    );
+
+    if (differenceUniforms.uTintAmount > 0.0) {
+        let tint = sampleTint(tintPosition(vTextureCoord));
+        let tintLuminance = max(dot(tint, vec3<f32>(0.2126, 0.7152, 0.0722)), 1e-3);
+        let toneLuminance = dot(tone, vec3<f32>(0.2126, 0.7152, 0.0722));
+        let matched = clamp(tint * (toneLuminance / tintLuminance), vec3<f32>(0.0), vec3<f32>(1.0));
+        tone = mix(tone, matched, differenceUniforms.uTintAmount);
+    }
+    return vec4<f32>(tone * front.a, front.a);
+}
+`;
+
+const tintOnlyWgsl = `${wgslHead}
+@fragment
+fn mainFragment(@location(0) vTextureCoord: vec2<f32>) -> @location(0) vec4<f32> {
+    let front = textureSample(uTexture, uSampler, vTextureCoord);
+    var tone = differenceUniforms.uInkColor;
+    if (differenceUniforms.uTintAmount > 0.0) {
+        tone = sampleTint(tintPosition(vTextureCoord));
+    }
+    return vec4<f32>(tone * front.a, front.a);
+}
+`;
+
 const REC709 = { r: 0.2126, g: 0.7152, b: 0.0722 };
 
 const toNormalizedRgb = (color: string, fallback: [number, number, number]) => {
-    const channels = parseColorChannels(color);
-    if (!channels) return fallback;
-    return [channels.r / 255, channels.g / 255, channels.b / 255] as [number, number, number];
+  const channels = parseColorChannels(color);
+  if (!channels) return fallback;
+  return [channels.r / 255, channels.g / 255, channels.b / 255] as [number, number, number];
 };
 
-const luminanceOf = (rgb: [number, number, number]) => (
-    rgb[0] * REC709.r + rgb[1] * REC709.g + rgb[2] * REC709.b
-);
+const luminanceOf = (rgb: [number, number, number]) =>
+  rgb[0] * REC709.r + rgb[1] * REC709.g + rgb[2] * REC709.b;
 
 export interface TemperaDifferenceOptions {
-    ink: string;
-    paper: string;
-    /** 0..1; 0.5 is neutral, higher biases the decision toward ink. */
-    threshold?: number;
-    /** Four-stop hue ramp swept across the line; omit for a plain ink/paper inversion. */
-    tint?: string[] | null;
-    /**
-     * Default true. False builds the tint-only form: the ramp still colours the lyric, but no
-     * backdrop is sampled, so `textInversion` can be switched off without gradient mode losing
-     * its colour. Pointless without a tint - the caller should skip the filter entirely then.
-     */
-    inversion?: boolean;
+  ink: string;
+  paper: string;
+  /** 0..1; 0.5 is neutral, higher biases the decision toward ink. */
+  threshold?: number;
+  /** Four-stop hue ramp swept across the line; omit for a plain ink/paper inversion. */
+  tint?: string[] | null;
+  /**
+   * Default true. False builds the tint-only form: the ramp still colours the lyric, but no
+   * backdrop is sampled, so `textInversion` can be switched off without gradient mode losing
+   * its colour. Pointless without a tint - the caller should skip the filter entirely then.
+   */
+  inversion?: boolean;
 }
 
 export const createTemperaDifferenceFilter = (
-    pixi: PixiModule,
-    options: TemperaDifferenceOptions,
+  pixi: PixiModule,
+  options: TemperaDifferenceOptions,
 ): Filter => {
-    const ink = toNormalizedRgb(options.ink, [1, 1, 1]);
-    const paper = toNormalizedRgb(options.paper, [0, 0, 0]);
-    const tint = options.tint && options.tint.length >= 2 ? options.tint : null;
-    const stops = Array.from({ length: 4 }, (_, index) => (
-        tint ? toNormalizedRgb(tint[Math.min(index, tint.length - 1)], ink) : ink
-    ));
-    const uniforms = new pixi.UniformGroup({
-        uInkColor: { value: new Float32Array(ink), type: 'vec3<f32>' },
-        uTintA: { value: new Float32Array(stops[0]), type: 'vec3<f32>' },
-        uTintB: { value: new Float32Array(stops[1]), type: 'vec3<f32>' },
-        uTintC: { value: new Float32Array(stops[2]), type: 'vec3<f32>' },
-        uTintD: { value: new Float32Array(stops[3]), type: 'vec3<f32>' },
-        uTintAmount: { value: tint ? 1 : 0, type: 'f32' },
-        uPaperColor: { value: new Float32Array(paper), type: 'vec3<f32>' },
-        uInkLuminance: { value: luminanceOf(ink), type: 'f32' },
-        uPaperLuminance: { value: luminanceOf(paper), type: 'f32' },
-        uBias: { value: (options.threshold ?? 0.5) - 0.5, type: 'f32' },
-    });
-    const inversion = options.inversion ?? true;
-    return new pixi.Filter({
-        glProgram: pixi.GlProgram.from({
-            vertex,
-            fragment: inversion ? inversionFragment : tintOnlyFragment,
-            name: inversion ? 'tempera-difference-inversion' : 'tempera-text-tint',
-        }),
-        // blendRequired makes Pixi snapshot the pixels already drawn beneath this filter's
-        // bounds into uBackTexture; the empty texture below is the required placeholder. The
-        // tint-only form reads no backdrop, so it declares neither.
-        blendRequired: inversion,
-        resources: inversion
-            ? { differenceUniforms: uniforms, uBackTexture: pixi.Texture.EMPTY }
-            : { differenceUniforms: uniforms },
-        padding: 0,
-        // MUST be 'inherit'. Pixi's Filter default is a hard 1, which allocates the input
-        // texture at a different pixel size than the back texture (that one always follows the
-        // render target's resolution). vTextureCoord then indexes the two textures
-        // differently and the backdrop is read from the wrong place - the inversion picks the
-        // wrong colour in patches, worst over fine hatch. The tint-only form has no back
-        // texture to disagree with, but a hard 1 would still rasterize the type below the
-        // canvas resolution and upscale it.
-        resolution: 'inherit',
-    });
+  const ink = toNormalizedRgb(options.ink, [1, 1, 1]);
+  const paper = toNormalizedRgb(options.paper, [0, 0, 0]);
+  const tint = options.tint && options.tint.length >= 2 ? options.tint : null;
+  const stops = Array.from({ length: 4 }, (_, index) =>
+    tint ? toNormalizedRgb(tint[Math.min(index, tint.length - 1)], ink) : ink,
+  );
+  const uniforms = new pixi.UniformGroup({
+    uInkColor: { value: new Float32Array(ink), type: "vec3<f32>" },
+    uTintA: { value: new Float32Array(stops[0]), type: "vec3<f32>" },
+    uTintB: { value: new Float32Array(stops[1]), type: "vec3<f32>" },
+    uTintC: { value: new Float32Array(stops[2]), type: "vec3<f32>" },
+    uTintD: { value: new Float32Array(stops[3]), type: "vec3<f32>" },
+    uTintAmount: { value: tint ? 1 : 0, type: "f32" },
+    uPaperColor: { value: new Float32Array(paper), type: "vec3<f32>" },
+    uInkLuminance: { value: luminanceOf(ink), type: "f32" },
+    uPaperLuminance: { value: luminanceOf(paper), type: "f32" },
+    uBias: { value: (options.threshold ?? 0.5) - 0.5, type: "f32" },
+  });
+  const inversion = options.inversion ?? true;
+  const wgslSource = inversion ? inversionWgsl : tintOnlyWgsl;
+  const programName = inversion ? "tempera-difference-inversion" : "tempera-text-tint";
+  return new pixi.Filter({
+    glProgram: pixi.GlProgram.from({
+      vertex,
+      fragment: inversion ? inversionFragment : tintOnlyFragment,
+      name: programName,
+    }),
+    gpuProgram: pixi.GpuProgram.from({
+      vertex: { source: wgslSource, entryPoint: "mainVertex" },
+      fragment: { source: wgslSource, entryPoint: "mainFragment" },
+      name: programName,
+    }),
+    compatibleRenderers: pixi.RendererType.BOTH,
+    // blendRequired makes Pixi snapshot the pixels already drawn beneath this filter's
+    // bounds into uBackTexture; the empty texture below is the required placeholder. The
+    // tint-only form reads no backdrop, so it declares neither.
+    blendRequired: inversion,
+    resources: inversion
+      ? { differenceUniforms: uniforms, uBackTexture: pixi.Texture.EMPTY }
+      : { differenceUniforms: uniforms },
+    padding: 0,
+    // MUST be 'inherit'. Pixi's Filter default is a hard 1, which allocates the input
+    // texture at a different pixel size than the back texture (that one always follows the
+    // render target's resolution). vTextureCoord then indexes the two textures
+    // differently and the backdrop is read from the wrong place - the inversion picks the
+    // wrong colour in patches, worst over fine hatch. The tint-only form has no back
+    // texture to disagree with, but a hard 1 would still rasterize the type below the
+    // canvas resolution and upscale it.
+    resolution: "inherit",
+  });
 };

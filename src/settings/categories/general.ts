@@ -44,6 +44,22 @@ const generalCategory: SettingCategory = {
           },
         },
         {
+          key: "preventFlicker",
+          type: "switch",
+          binding: { store: "settings", path: "system.system.preventFlicker" },
+          defaultValue: true,
+          visible: () => navigator.platform.startsWith("Mac"),
+          confirm: {
+            titleKey: "settings.confirm.restartRequiredTitle",
+            contentKey: "settings.confirm.restartRequiredContent",
+            type: "warning",
+            confirmTextKey: "common.saveAndRelaunch",
+          },
+          action: async () => {
+            await window.api.system.relaunch();
+          },
+        },
+        {
           key: "taskbarProgress",
           type: "switch",
           binding: { store: "settings", path: "system.system.taskbarProgress" },

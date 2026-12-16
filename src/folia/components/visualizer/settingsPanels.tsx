@@ -14,3 +14,4 @@ export const SonnetSettingsPanel = NullPanel;
 export const TemperaSettingsPanel = NullPanel;
 export const LumiereSettingsPanel = NullPanel;
 export const HanabiSettingsPanel = NullPanel;
+export const DioramaSettingsPanel = NullPanel;

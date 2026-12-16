@@ -17,6 +17,7 @@ export {
   isMainWindowMaximized,
   toggleFullscreenMainWindow,
   isMainWindowFullscreen,
+  setMainWindowTrafficLightsVisible,
   hideMainWindow,
 } from "./main";
 export {

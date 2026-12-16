@@ -36,6 +36,7 @@ export const createMainWindow = (): BrowserWindow | null => {
   const legacyState = remember ? store.get("windowStates.main") : undefined;
 
   const borderlessWindow = store.get("system.borderlessWindow") ?? true;
+  const isMac = process.platform === "darwin";
 
   mainWindow = createWindow({
     width: legacyState?.width ?? 1280,
@@ -44,7 +45,14 @@ export const createMainWindow = (): BrowserWindow | null => {
     y: legacyState?.y ?? undefined,
     // 位置、尺寸与最大化状态
     ...(remember ? { name: "main-window", windowStatePersistence: true } : {}),
-    frame: !borderlessWindow,
+    // macOS 无边框时使用系统隐藏标题栏以保留左上角原生红绿灯
+    frame: isMac ? true : !borderlessWindow,
+    ...(isMac && borderlessWindow
+      ? {
+          titleBarStyle: "hidden" as const,
+          trafficLightPosition: { x: 14, y: 18 },
+        }
+      : {}),
     webPreferences: {
       partition: MAIN_PARTITION,
       webgl: true,
@@ -217,6 +225,14 @@ export const toggleFullscreenMainWindow = (): void => {
 
 /** 查询是否全屏 */
 export const isMainWindowFullscreen = (): boolean => !!getMainWindow()?.isFullScreen();
+
+/** 控制 macOS 主窗口左上角红绿灯可见性 */
+export const setMainWindowTrafficLightsVisible = (visible: boolean): void => {
+  if (process.platform !== "darwin") return;
+  const win = getMainWindow();
+  if (!win || win.isDestroyed() || win.isFullScreen()) return;
+  win.setWindowButtonVisibility(visible);
+};
 
 /** 隐藏主窗口，macOS 全屏空间退出后再隐藏以避免残留黑屏 */
 export const hideMainWindow = (): void => {

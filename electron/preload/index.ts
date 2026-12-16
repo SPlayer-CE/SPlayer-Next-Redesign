@@ -508,6 +508,8 @@ const api = {
     isFullscreen: () => ipcRenderer.invoke("window:isFullscreen"),
     onFullscreenChange: (callback: (fullscreen: boolean) => void) =>
       subscribe<boolean>("window:fullscreenChange", callback),
+    setTrafficLightsVisible: (visible: boolean) =>
+      ipcRenderer.send("window:setTrafficLightsVisible", visible),
     hide: () => ipcRenderer.send("window:hide"),
     quit: () => ipcRenderer.send("window:quit"),
   },
