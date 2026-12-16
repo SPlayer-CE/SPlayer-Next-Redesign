@@ -114,7 +114,7 @@ const config: Configuration = {
   win: {
     executableName: "SPlayer-Next-Redesign",
     icon: "public/icons/logo.ico",
-    artifactName: "${productName}-${version}-${arch}-portable.${ext}",
+    artifactName: "SPlayer-Next-Redesign-${version}-${arch}-portable.${ext}",
     forceCodeSigning: false,
     target: ["nsis", "zip"],
     protocols: [{ name: "Orpheus Protocol", schemes: ["orpheus"] }],
@@ -129,7 +129,7 @@ const config: Configuration = {
     uninstallerSidebar: "build/installer/sidebar.bmp",
     include: "build/installer/installer.nsh",
     installerLanguages: ["en_US", "zh_CN"],
-    artifactName: "${productName}-${version}-${arch}-setup.${ext}",
+    artifactName: "SPlayer-Next-Redesign-${version}-${arch}-setup.${ext}",
     shortcutName: "SPlayer Next Redesign",
     uninstallDisplayName: "SPlayer Next Redesign",
     createDesktopShortcut: "always",
@@ -140,7 +140,7 @@ const config: Configuration = {
   mac: {
     executableName: "SPlayer-Next-Redesign",
     icon: "public/icons/icon.icns",
-    artifactName: "${productName}-${version}-${arch}.${ext}",
+    artifactName: "SPlayer-Next-Redesign-${version}-${arch}.${ext}",
     identity: null,
     hardenedRuntime: false,
     notarize: false,
@@ -168,7 +168,7 @@ const config: Configuration = {
     target: ["dmg", "zip"],
   },
   dmg: {
-    artifactName: "${productName}-${version}-${arch}.${ext}",
+    artifactName: "SPlayer-Next-Redesign-${version}-${arch}.${ext}",
   },
   linux: {
     executableName: "SPlayer-Next-Redesign",
